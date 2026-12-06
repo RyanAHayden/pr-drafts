@@ -1,0 +1,9 @@
+{
+  "name": "pr-drafts",
+  "version": "0.1.0",
+  "description": "Prepare upstream pull requests for you to review and send yourself: clean branches in your fork, honest drafts, and a review page with a full code browser and a prefilled GitHub PR button.",
+  "author": {"name": "Ryan Hayden"},
+  "repository": "https://github.com/RyanAHayden/pr-drafts",
+  "license": "MIT",
+  "keywords": ["pull-request", "github", "code-review", "open-source", "skill"]
+}

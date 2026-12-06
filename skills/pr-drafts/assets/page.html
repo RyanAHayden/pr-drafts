@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a reviewer's desk, dense and exact
+   IDEA an engineering datasheet: title strip, then exact panels on one grid
+   PICTURE the code itself, the change marked in place inside the whole file
+   COLOUR white or night ground, cobalt strip and focus, green and red only for the diff
+   TYPE Space Grotesk for names, Inter for text, JetBrains Mono for code
+   LAYOUT strip with the PRs; files | code | draft. Below 900px they stack: PRs, draft, files, code */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d12,#e8ebf5);--mute:light-dark(#5b6275,#98a0b8);--zone:light-dark(#eef2ff,#121a33);--line:light-dark(#d9def0,#232c4a);--co:#1240e0;--coi:light-dark(#1240e0,#7d9bff);--add:light-dark(#e3f7e8,#0e2a1a);--addm:light-dark(#1f8a43,#4cc77a);--del:light-dark(#fde9ea,#2f1218);--delm:light-dark(#c42b3a,#ff7b88);--hit:light-dark(#ffe58a,#5a4a00);--kw:light-dark(#8a1fb8,#d29bff);--str:light-dark(#0b6e3a,#7fd8a0);--cm:light-dark(#6b7280,#7c859e);--num:light-dark(#b34700,#ffb072);--fn:light-dark(#1240e0,#8fb0ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
+button,input,textarea{font:inherit;color:inherit}
+a{color:var(--coi)}
+code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13px}
+.top{background:var(--co);color:#fff;padding:10px max(16px,2vw) 0;flex:none}
+.top h1{font:600 22px/1.15 "Space Grotesk",Inter,sans-serif;margin:0;letter-spacing:-.01em}
+.top .sub{opacity:.85;font-size:13px;margin:2px 0 8px}
+.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
+.tab{flex:none;max-width:300px;border:0;background:rgba(255,255,255,.14);color:#fff;padding:8px 12px;border-radius:8px 8px 0 0;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:baseline;min-height:40px}
+.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab b{font:600 13px "Space Grotesk",sans-serif;opacity:.8}
+.tab[aria-selected=true]{background:var(--bg);color:var(--ink)}
+.tab.hold span,.tab.optional span{font-style:italic}
+.app{flex:1;display:grid;grid-template-columns:260px minmax(0,1fr) 360px;min-height:0}
+.side,.draft{background:var(--zone);overflow:auto;padding:12px}
+.side{border-right:1px solid var(--line)}
+.draft{border-left:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.view{display:flex;flex-direction:column;min-height:0}
+input[type=search],input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px 10px;font-size:16px}
+input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--coi);outline-offset:1px}
+textarea{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;min-height:260px;flex:1;resize:vertical}
+.seg{display:flex;margin:8px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;border:0;background:transparent;padding:6px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff}
+.files{list-style:none;margin:0;padding:0;font-size:13.5px}
+.files li{padding:4px 6px;border-radius:5px;cursor:pointer;display:flex;gap:6px;align-items:baseline}
+.files li:hover{background:color-mix(in srgb,var(--co) 10%,transparent)}
+.files li.on{background:color-mix(in srgb,var(--co) 20%,transparent)}
+.files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files .dir{color:var(--mute);font-weight:600;cursor:default}
+.files .dir:hover{background:none}
+.st{font:600 11px "JetBrains Mono",monospace;width:1.4em;text-align:center;border-radius:3px;color:#fff;flex:none}
+.st.M{background:var(--coi)}.st.A{background:var(--addm)}.st.D{background:var(--delm)}.st.R,.st.C{background:var(--mute)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--coi);flex:none;align-self:center}
+.n{white-space:nowrap;font-size:12px}.n .p{color:var(--addm)}.n .m{color:var(--delm)}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.bar .path{font-weight:600;flex:1;overflow-wrap:anywhere}
+.bar input{max-width:260px}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:6px;padding:6px 10px;cursor:pointer;min-height:36px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;white-space:nowrap}
+.btn:hover{border-color:var(--coi)}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff;font-weight:600}
+.btn.off{opacity:.45;pointer-events:none}
+.code{flex:1;overflow:auto;font:13px/1.55 "JetBrains Mono",ui-monospace,monospace;tab-size:4;font-variant-ligatures:none}
+.l{display:flex;white-space:pre;min-width:max-content}
+.l i{font-style:normal;color:var(--mute);width:4.5em;text-align:right;padding-right:12px;flex:none;user-select:none;position:sticky;left:0;background:var(--bg)}
+.l.a{background:var(--add)}.l.a i{background:var(--add);color:var(--addm)}
+.l.d{background:var(--del)}.l.d i{background:var(--del);color:var(--delm)}
+.l.flash{animation:fl 1.2s}
+@keyframes fl{from{background:var(--hit)}}
+@media(prefers-reduced-motion:reduce){.l.flash{animation:none;outline:2px solid var(--hit)}}
+.k{color:var(--kw)}.s{color:var(--str)}.c{color:var(--cm);font-style:italic}.u{color:var(--num)}.f{color:var(--fn)}
+.h{background:var(--hit);border-radius:2px}
+.refs{flex:none;max-height:42%;overflow:auto;border-top:2px solid var(--co);background:var(--zone);font-size:13.5px}
+.refs header{position:sticky;top:0;background:var(--zone);display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.refs header b{flex:1}
+.refs h4{margin:8px 12px 2px;font-size:12px;color:var(--mute);font-weight:600}
+.refs .r{display:flex;gap:10px;padding:2px 12px;cursor:pointer;white-space:pre;font-variant-ligatures:none}
+.refs .r span{overflow:hidden;text-overflow:ellipsis}
+.refs .r:hover{background:color-mix(in srgb,var(--co) 12%,transparent)}
+.refs .r em{font-style:normal;color:var(--mute);width:4em;text-align:right;flex:none}
+.ov{padding:20px max(16px,2vw);max-width:900px;font:15px/1.55 Inter,system-ui,sans-serif}
+.ov h2{font:600 28px/1.1 "Space Grotesk",sans-serif;letter-spacing:-.015em;margin:0 0 6px;text-wrap:balance}
+.ov .meta{color:var(--mute);margin:0 0 16px;overflow-wrap:anywhere}
+.ov table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0 20px}
+.ov td,.ov th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:left}
+.ov td.num{text-align:right;width:4em}
+.ov td:first-child{width:2.2em}
+.ov tr[data-p]{cursor:pointer}.ov tr[data-p]:hover td{background:var(--zone)}
+.ov h3{font-size:15px;margin:18px 0 6px}
+.ov li{margin:4px 0}
+.small{font-size:13px;color:var(--mute);margin:0}
+.warn{background:var(--del);border-radius:6px;padding:8px 10px;font-size:13px}
+.badge{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--co);color:#fff}
+.badge.optional{background:transparent;color:var(--coi);border:1px solid var(--coi)}
+.badge.hold{background:var(--mute)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+label{font-weight:600;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.cm{font-size:13px;border-top:1px solid var(--line);padding-top:8px}
+.cm div{display:flex;gap:8px}.cm code{color:var(--mute);flex:none}
+@media(max-width:1200px){.app{grid-template-columns:230px minmax(0,1fr) 310px}}
+@media(max-width:900px){body{display:block;height:auto}html{height:auto}.app{display:flex;flex-direction:column}.draft{order:-1;border:0}.side{border:0;max-height:45vh}.code{max-height:75vh}.refs{max-height:60vh}textarea{min-height:200px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1 id="ttl">__TITLE__</h1>
+  <p class="sub" id="sub"></p>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Pull requests in send order"></nav>
+</header>
+<main class="app">
+  <aside class="side" aria-label="Files">
+    <input type="search" id="ff" placeholder="Find file" aria-label="Find file">
+    <div class="seg" role="group" aria-label="Which files">
+      <button id="mChanged" aria-pressed="true">Changed</button><button id="mAll" aria-pressed="false">All files</button>
+    </div>
+    <ul class="files" id="files"></ul>
+  </aside>
+  <section class="view">
+    <div class="bar">
+      <button class="btn" id="home" title="PR overview">Overview</button>
+      <span class="path mono" id="path"></span>
+      <button class="btn" id="prev" title="Previous change (p)">↑ Change</button>
+      <button class="btn" id="next" title="Next change (n)">↓ Change</button>
+      <input type="search" id="q" placeholder="Search code ( / )" aria-label="Search code">
+    </div>
+    <div class="code" id="code" tabindex="0"></div>
+    <section class="refs" id="refs" hidden aria-live="polite"></section>
+  </section>
+  <aside class="draft" aria-label="PR draft">
+    <div class="row" style="align-items:center"><span class="badge" id="badge"></span><span class="small" id="pos"></span></div>
+    <label for="t">Title<input type="text" id="t"></label>
+    <label for="b" style="flex:1">Description (Markdown)<textarea id="b" spellcheck="true"></textarea></label>
+    <div class="row">
+      <a class="btn pri" id="send" target="_blank" rel="noopener">Open PR form on GitHub</a>
+      <button class="btn" id="copy">Copy description</button>
+      <button class="btn" id="reset">Reset</button>
+    </div>
+    <p class="small" id="sendnote"></p>
+    <p class="warn" id="warn" hidden></p>
+    <div class="cm" id="commits"></div>
+  </aside>
+</main>
+<script>
+const DATA=/*__DATA__*/null;
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const KEY='pr-drafts:'+DATA.upstream+':'+DATA.title;
+let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+S.edits=S.edits||{};S.pr=Math.min(S.pr||0,DATA.prs.length-1);S.mode=S.mode||'changed';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const P=()=>DATA.prs[S.pr];
+const ed=(p,k)=>(S.edits[p.branch]||{})[k]??p[k];
+const owner=DATA.fork.split('/')[0];
+let path=null,HIT=null,marks=[],mi=-1;
+
+// inline markdown for notes: `code`, **bold**, [text](https://...)
+const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+// a small, language-agnostic highlighter; state carries block comments across lines
+const KW=new Set(('fn let mut pub struct enum impl trait use mod match if else for while loop return break continue const static self Self super crate where as in ref move async await dyn type true false None Some Ok Err unsafe extern '+
+ 'def class import from with try except finally raise lambda pass yield not and or is elif global nonlocal '+
+ 'function var new this null undefined typeof instanceof export default extends case switch do throw catch delete void '+
+ 'package func go defer interface map chan select public private protected int bool char float double string long short unsigned '+
+ 'then fi esac done local echo').split(' '));
+function hl(s,st,ext){
+  const hash=/^(py|sh|bash|zsh|toml|yaml|yml|rb|pl|conf|cfg|ini|mk|cmake|nix|r|dockerfile|gitignore)$/.test(ext)||ext==='',dash=/^(lua|sql|hs)$/.test(ext);
+  let o='',i=0;
+  while(i<s.length){
+    if(st.c){const e=s.indexOf('*/',i);if(e<0)return o+'<span class="c">'+esc(s.slice(i))+'</span>';o+='<span class="c">'+esc(s.slice(i,e+2))+'</span>';i=e+2;st.c=false;continue}
+    const r=s.slice(i);let m;
+    if(r.startsWith('/*')){st.c=true;continue}
+    if(r.startsWith('//')||(hash&&r[0]==='#'&&!/^#[!\[]/.test(r))||(dash&&r.startsWith('--')))return o+'<span class="c">'+esc(r)+'</span>';
+    if((m=/^"(?:[^"\\]|\\.)*"?/.exec(r))||(m=/^`(?:[^`\\]|\\.)*`?/.exec(r))||(m=(ext==='rs'?/^'(?:\\.[^']{0,8}|[^'\\])'/:/^'(?:[^'\\]|\\.)*'/).exec(r))){o+='<span class="s">'+esc(m[0])+'</span>';i+=m[0].length;continue}
+    if((m=/^\d[\w.]*/.exec(r))&&!/[\w$]/.test(s[i-1]||'')){o+='<span class="u">'+esc(m[0])+'</span>';i+=m[0].length;continue}
+    if(m=/^[A-Za-z_$][\w$]*/.exec(r)){const w=m[0];const cls=w===HIT?'h':KW.has(w)?'k':/^\s*!?\(/.test(r.slice(w.length))?'f':'';o+=cls?'<span class="'+cls+'">'+esc(w)+'</span>':esc(w);i+=w.length;continue}
+    o+=esc(s[i]);i++;
+  }
+  return o;
+}
+
+function tabs(){
+  $('tabs').innerHTML=DATA.prs.map((p,i)=>`<button class="tab ${esc(p.status||'ready')}" role="tab" aria-selected="${i===S.pr}" data-i="${i}" title="${esc(ed(p,'title'))}"><b>${i+1}</b><span>${esc(ed(p,'title'))}</span></button>`).join('');
+}
+function sub(){$('sub').textContent=`${DATA.fork} → ${DATA.upstream} · ${DATA.base} · ${DATA.prs.length} PRs in the order to send them`}
+
+function fileList(){
+  const p=P(),q=$('ff').value.toLowerCase(),ch=new Map(p.files.map(f=>[f.path,f]));
+  $('mChanged').setAttribute('aria-pressed',S.mode==='changed');$('mAll').setAttribute('aria-pressed',S.mode==='all');
+  const item=(f,name,depth)=>`<li data-p="${esc(f.path)}" class="${f.path===path?'on':''}" style="padding-left:${6+depth*12}px">${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="nm" title="${esc(f.path)}">${esc(name)}</span>${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}</li>`;
+  if(S.mode==='changed'){
+    const fs=p.files.filter(f=>f.path.toLowerCase().includes(q));
+    $('files').innerHTML=fs.map(f=>item(f,f.path,0)).join('')||'<li class="dir">No changed files match</li>';return;
+  }
+  const paths=Object.keys(p.tree).sort().filter(x=>x.toLowerCase().includes(q));
+  let out='',prev=[];
+  for(const x of paths.slice(0,4000)){
+    const parts=x.split('/'),dirs=parts.slice(0,-1);let k=0;while(k<dirs.length&&dirs[k]===prev[k])k++;
+    for(let d=k;d<dirs.length;d++)out+=`<li class="dir" style="padding-left:${6+d*12}px">${esc(dirs[d])}/</li>`;
+    prev=dirs;const f=ch.get(x)||{path:x};out+=item(f,parts.at(-1),dirs.length);
+  }
+  $('files').innerHTML=out||'<li class="dir">No files match</li>';
+}
+
+function overview(){
+  path=null;$('path').textContent='';const p=P();
+  const add=p.files.reduce((a,f)=>a+f.add,0),del=p.files.reduce((a,f)=>a+f.del,0);
+  $('code').innerHTML=`<div class="ov"><h2>${esc(ed(p,'title'))}</h2>
+  <p class="meta"><code>${esc(owner)}:${esc(p.branch)}</code> onto <code>${esc(DATA.base)}</code> at <code>${esc(p.base.slice(0,8))}</code> · ${p.commits.length} commit${p.commits.length===1?'':'s'} · <span class="n"><span class="p">+${add}</span> <span class="m">−${del}</span></span></p>
+  ${p.notes.length?`<h3>Reviewer notes</h3><ul>${p.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:''}
+  <h3>Files changed</h3><div style="overflow-x:auto"><table><tbody>${p.files.map(f=>`<tr data-p="${esc(f.path)}"><td><span class="st ${f.status}">${f.status}</span></td><td class="mono" style="overflow-wrap:anywhere">${f.old?esc(f.old)+' → ':''}${esc(f.path)}</td><td class="num n p">+${f.add}</td><td class="num n m">−${f.del}</td></tr>`).join('')}</tbody></table></div>
+  ${DATA.notes.length?`<h3>About this set</h3><ul>${DATA.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:''}
+  <p class="small">Double-click any name in the code for its definitions and every use across the branch. <kbd>n</kbd> / <kbd>p</kbd> step through changes, <kbd>/</kbd> searches.</p></div>`;
+  marks=[];mi=-1;fileList();
+}
+
+function openFile(x,line){
+  const p=P();path=x;$('path').textContent=x;
+  const sha=p.tree[x],txt=DATA.blobs[sha],f=p.files.find(g=>g.path===x);
+  if(txt==null){$('code').innerHTML=`<div class="ov"><p>${sha in DATA.blobs?'Binary file, not shown.':'Too large to embed in this page.'}</p></div>`;marks=[];fileList();return}
+  const ext=(x.split('/').pop().includes('.')?x.split('.').pop():x.split('/').pop()).toLowerCase();
+  const L=txt.split('\n');if(L.at(-1)==='')L.pop();
+  const out=[],st={c:false},gst={c:false};marks=[];
+  const row=(cls,num,s,state)=>`<div class="l${cls}"${num&&!cls.includes('d')?` id="L${num}"`:''}><i>${num}</i><span>${hl(s,state,ext)||' '}</span></div>`;
+  if(f&&f.status==='D'){L.forEach((s,k)=>out.push(row(' d',k+1,s,st)));marks=[0]}
+  else{
+    const adds=new Set(f?f.adds:[]),dels=new Map((f?f.dels:[]).map(d=>[d[0],d]));let prevCh=false;
+    for(let n=1;n<=L.length+1;n++){
+      if(dels.has(n)){const [,old,ls]=dels.get(n);if(!prevCh)marks.push(out.length);ls.forEach((s,k)=>out.push(row(' d',old+k,s,gst)));prevCh=true}
+      if(n>L.length)break;
+      const a=adds.has(n);if(a&&!prevCh)marks.push(out.length);prevCh=a;out.push(row(a?' a':'',n,L[n-1],st));
+    }
+  }
+  $('code').innerHTML=out.join('');mi=-1;fileList();
+  if(line>0)jump(line);else if(line===-1)return;else if(marks.length)step(1);else $('code').scrollTop=0;
+}
+function jump(n){const el=$('L'+n);if(!el)return;el.scrollIntoView({block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+function step(d){
+  if(!marks.length)return;mi=(mi+d+marks.length)%marks.length;
+  const el=$('code').children[marks[mi]];el.scrollIntoView({block:'center'});
+}
+
+const DEF=w=>new RegExp('(?:^|[^\\w$])(?:fn|struct|enum|trait|type|impl|mod|const|static|let|var|class|def|function|func|interface|macro_rules!|#define|union|package)\\s+(?:mut\\s+)?'+reEsc(w)+'(?![\\w$])');
+function refs(q,word){
+  const p=P(),ch=new Set(p.files.map(f=>f.path));
+  const test=word?(re=>s=>re.test(s))(new RegExp('(?:^|[^\\w$])'+reEsc(q)+'(?![\\w$])')):(lq=>s=>s.toLowerCase().includes(lq))(q.toLowerCase());
+  const def=word?DEF(q):null,defs=[],uses=new Map();let n=0;
+  const paths=Object.keys(p.tree).sort((a,b)=>(ch.has(b)-ch.has(a))||a.localeCompare(b));
+  for(const x of paths){
+    const t=DATA.blobs[p.tree[x]];if(t==null||(p.files.find(f=>f.path===x)||{}).status==='D')continue;
+    const L=t.split('\n');
+    for(let k=0;k<L.length&&n<2000;k++)if(test(L[k])){n++;const h={x,k:k+1,s:L[k].trim().slice(0,200)};if(def&&def.test(L[k]))defs.push(h);else{if(!uses.has(x))uses.set(x,[]);uses.get(x).push(h)}}
+  }
+  HIT=word?q:null;
+  const hiq=s=>esc(s).replace(new RegExp(word?'(^|[^\\w$])('+reEsc(esc(q))+')(?![\\w$])':'()('+reEsc(esc(q))+')','gi'),'$1<mark class="h">$2</mark>');
+  const r=h=>`<div class="r mono" data-p="${esc(h.x)}" data-l="${h.k}"><em>${h.k}</em><span>${hiq(h.s)}</span></div>`;
+  $('refs').hidden=false;
+  $('refs').innerHTML=`<header><b>${word?'':'Search: '}<code>${esc(q)}</code> · ${n}${n>=2000?'+':''} match${n===1?'':'es'} in ${p.branch}</b><button class="btn" id="rx" aria-label="Close references">Close</button></header>
+  ${word?`<h4>Definitions</h4>${defs.map(h=>`<div class="r mono" data-p="${esc(h.x)}" data-l="${h.k}"><em>${h.k}</em><span>${esc(h.x)} — ${hiq(h.s)}</span></div>`).join('')||'<p class="small" style="padding:0 12px">None found by pattern; see uses below.</p>'}`:''}
+  ${[...uses].map(([x,hs])=>`<h4>${esc(x)}${ch.has(x)?' · changed':''}</h4>${hs.map(r).join('')}`).join('')}`;
+  rehl();
+}
+// re-render the open file (for the highlighted name) without moving it
+function rehl(){if(!path)return;const c=$('code'),y=c.scrollTop,m=mi;openFile(path,-1);c.scrollTop=y;mi=m}
+
+function draft(){
+  const p=P(),t=ed(p,'title'),b=ed(p,'body'),st=p.status||'ready';
+  $('t').value=t;$('b').value=b;
+  $('badge').textContent={ready:'Ready',optional:'Optional',hold:'On hold'}[st]||st;$('badge').className='badge '+st;
+  $('pos').textContent=`PR ${S.pr+1} of ${DATA.prs.length} · ${p.branch}`;
+  link();
+  const co=p.commits.filter(c=>c.coauthors);
+  $('warn').hidden=!co.length;$('warn').textContent=co.length?`Co-authored-by in ${co.length} commit${co.length>1?'s':''}: ${co.map(c=>c.coauthors).join('; ')}`:'';
+  $('commits').innerHTML='<b>Commits</b>'+p.commits.map(c=>`<div><code>${esc(c.sha.slice(0,7))}</code><span>${esc(c.subject)} <span class="small">· ${esc(c.author)}</span></span></div>`).join('')+
+    (p.commits.some(c=>c.subject!==t)?'<p class="small">Editing the title here changes the PR, not the commit message.</p>':'');
+}
+function link(){
+  const p=P(),a=$('send');
+  if(p.status==='hold'){a.classList.add('off');a.removeAttribute('href');$('sendnote').textContent='On hold: '+(p.notes[0]||'not for sending.');return}
+  const q=new URLSearchParams({expand:'1',title:$('t').value,body:$('b').value}).toString().replace(/\+/g,'%20');
+  const url=`https://github.com/${DATA.upstream}/compare/${encodeURIComponent(DATA.base)}...${owner}:${DATA.fork.split('/')[1]}:${encodeURIComponent(p.branch)}?${q}`;
+  a.classList.remove('off');a.href=url;
+  $('sendnote').textContent=`Opens GitHub's new-PR form for ${owner}:${p.branch} → ${DATA.upstream}:${DATA.base}, filled in from here. Nothing is sent until you click Create pull request there. Be signed in to GitHub as ${owner}: another account gets "must be a collaborator".`+(url.length>7500?' This description is too long for a link: use Copy and paste it in.':'');
+}
+function editSave(){const p=P();S.edits[p.branch]={title:$('t').value,body:$('b').value};save();link();tabs()}
+
+function render(){tabs();draft();if(S.path&&P().tree[S.path])openFile(S.path);else overview()}
+
+$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;S.pr=+b.dataset.i;S.path=null;$('refs').hidden=true;HIT=null;save();render()};
+$('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li){S.path=li.dataset.p;save();openFile(li.dataset.p)}};
+$('code').onclick=e=>{const tr=e.target.closest('tr[data-p]');if(tr){S.path=tr.dataset.p;save();openFile(tr.dataset.p)}};
+$('code').ondblclick=()=>{const w=String(getSelection()).trim();if(/^[A-Za-z_$][\w$]*$/.test(w))refs(w,true)};
+const closeRefs=()=>{$('refs').hidden=true;HIT=null;rehl()};
+$('refs').onclick=e=>{if(e.target.id==='rx'){closeRefs();return}
+  const r=e.target.closest('.r');if(r){S.path=r.dataset.p;save();openFile(r.dataset.p,+r.dataset.l)}};
+$('home').onclick=()=>{S.path=null;save();overview()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('mChanged').onclick=()=>{S.mode='changed';save();fileList()};$('mAll').onclick=()=>{S.mode='all';save();fileList()};
+$('ff').oninput=fileList;
+$('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){const v=e.target.value.trim();refs(v,false)}};
+$('t').oninput=editSave;$('b').oninput=editSave;
+$('reset').onclick=()=>{delete S.edits[P().branch];save();draft();tabs()};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('b').value);$('copy').textContent='Copied'}catch(e){$('b').select();$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy description',1800)};
+document.onkeydown=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+  if(e.key==='/'){e.preventDefault();$('q').focus()}else if(e.key==='n')step(1);else if(e.key==='p')step(-1);else if(e.key==='Escape')closeRefs()};
+sub();render();
+}
+</script>
+</body>
+</html>

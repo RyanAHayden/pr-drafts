@@ -1,0 +1,11 @@
+{
+  "name": "pr-drafts",
+  "owner": {"name": "Ryan Hayden"},
+  "plugins": [
+    {
+      "name": "pr-drafts",
+      "source": "./",
+      "description": "Prepare upstream pull requests for you to review and send yourself."
+    }
+  ]
+}

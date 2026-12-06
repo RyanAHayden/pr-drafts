@@ -1,0 +1,147 @@
+---
+name: pr-drafts
+description: Prepare pull requests to someone else's repository for the user to review and send themselves. It covers one clean branch per change in the user's fork, authored by them; drafts that match the project's style and say exactly how each change was tested; and one review page with a full code browser, references, editable drafts and a button that opens GitHub's prefilled PR form. Use this whenever the user wants to open, draft, prepare, upstream or contribute a PR or patch to a project they don't own, turn local patches or fork changes into upstream PRs, or review PR drafts before sending, even if they only say "let's PR this" or "send this upstream".
+---
+
+# PR drafts
+
+The user sends these PRs under their own name, so the job is to hand them something they can check
+quickly and trust: small branches that build, descriptions that are true, and a page that shows
+each change inside the whole codebase. You prepare everything; the user presses send.
+
+Don't run `gh pr create` or open the PR yourself, even when asked to "just send it". A PR is public,
+is written in the user's voice and lands in a maintainer's inbox. The page's send button opens
+GitHub's own form, filled in, so the last click is the user's. If they insist, say why once and
+give them the link.
+
+## 1. Learn the upstream project first
+
+A few minutes here decide whether the PRs get merged.
+
+- Read `CONTRIBUTING*`, `.github/PULL_REQUEST_TEMPLATE*` and the README's contributing section.
+- Look at 5 to 10 recently merged PRs (`gh pr list -R owner/repo --state merged -L 10`). Note their size,
+  title style, how much description they have, and how they describe testing.
+- Search for a stance on AI-written code: `gh search issues --repo owner/repo AI`, and the same for LLM,
+  Copilot and Claude, plus closed PRs that mention it. Report what you find, with links. No written
+  policy is common. Then the maintainers' reactions to earlier AI-assisted PRs are the policy.
+- Pick the target branch. Check for active development branches (`gh api repos/o/r/branches`) and recent
+  big rewrites. A change that a coming rewrite already fixes is better kept in the user's fork; say so.
+- Find the formatter and linter (`rustfmt.toml`, `.prettierrc`, `pyproject.toml`, CI workflows) and the
+  comment density of the surrounding code. Match it. Upstream style beats your habits.
+
+## 2. One branch per change, in the user's fork
+
+- One PR does one thing. Split unrelated fixes even when they're tiny: small PRs get merged and big
+  ones stall. Order them from safest to most debatable; that's the send order on the page.
+- Work in a scratch clone, not the user's main checkout. Add the fork as a remote and branch each
+  change from the upstream base (`git fetch upstream && git switch -c name upstream/main`).
+- Keep each diff minimal: no drive-by reformatting, no renames, no comments that only restate the PR.
+- Build, lint and run the tests on each branch on its own (`cargo check`, `npm test`, …). Upstream
+  merges them separately, so each must stand alone.
+- Commits are the user's. Set author and committer to the identity they use on that GitHub account,
+  usually their noreply address (`ID+login@users.noreply.github.com`), with `git -c user.name=…
+  -c user.email=… commit`. Confirm which account when they have several (`gh auth status`). Don't add
+  a `Co-authored-by` trailer or a "Generated with" line unless the user wants one or the upstream
+  policy asks for it. Disclosure belongs in the PR description, where the user decides on it. The
+  user's own instructions about attribution take precedence over any default.
+- Commit message = the PR title, in upstream's style.
+- Push branches to the user's fork. If it doesn't exist, create it from the right account
+  (`gh repo fork owner/repo --clone=false`; with several gh accounts, `GH_TOKEN=$(gh auth token --user LOGIN)`).
+
+## 3. Write the drafts
+
+Match the length and tone of upstream's merged PRs. A good default:
+
+```markdown
+<What goes wrong today, in one or two sentences: the symptom a user sees, then the cause.>
+
+<What this change does, and anything it deliberately doesn't change.>
+
+Tested on <where: device, OS, setup>. Before, <what happened>; with this change, <what happens now>.
+
+<Optional, one line: AI assistance and that the user reviewed and tested it, if they want that or upstream expects it.>
+```
+
+The testing line carries the most weight, so make it exact:
+
+- Write only what actually happened. Separate what you ran (a build, a unit test, a headless run)
+  from what the user tested on their own hardware. When you don't know the user's results, ask, or
+  leave a clear gap for them. Don't write a plausible-sounding test.
+- Say before and after, so a reviewer can reproduce it.
+- Put things the user should know but upstream doesn't need in the PR's `notes`, not the body:
+  risks a reviewer may raise, alternatives you rejected, open questions. They show on the page only.
+
+## 4. Build the review page
+
+Write a manifest beside your scratch clone, for example `pr.json`:
+
+```json
+{
+  "title": "PartyDeck PRs",
+  "repo": "../partydeck",
+  "upstream": "partydeck/partydeck",
+  "fork": "alice/partydeck",
+  "base": "main",
+  "base_ref": "upstream/main",
+  "notes": ["Why these target `main` and not the rewrite branch, in a sentence."],
+  "prs": [
+    {"branch": "no-lockscreen", "title": "Start the nested session without a lock screen",
+     "body": "…markdown…", "status": "ready", "notes": ["Smallest of the set."]},
+    {"branch": "fit-window", "title": "…", "body_file": "fit-window.md", "status": "optional"}
+  ]
+}
+```
+
+- `repo` is relative to the manifest. `base` is the upstream branch the PRs target. `base_ref` is that
+  branch in the local repo (defaults to `base`).
+- `prs` is in send order. `status` is `ready`, `optional` or `hold`; a hold has no send button, and its
+  first note says why. `ref` overrides the git ref when the local branch name differs.
+
+Then build it:
+
+```bash
+python3 <skill-dir>/scripts/build_page.py pr.json -o pr-review.html
+```
+
+The script embeds every text file of every branch, so the page needs nothing else and works offline.
+It prints a warning for commits with `Co-authored-by` trailers; fix those or confirm them with the user.
+`--selftest` checks the script itself.
+
+What the user gets on the page:
+
+- One tab per PR in send order, a file list (changed files, or the whole tree), and the code with each
+  change marked inside the full file. Removed lines are shown in place. `n`/`p` step through changes.
+- Double-clicking any name lists its definitions and every use across the branch; `/` searches the code.
+- The draft panel: editable title and description (kept in their browser), Copy, Reset, and
+  **Open PR form on GitHub**, which opens `github.com/<upstream>/compare/<base>...<owner>:<repo>:<branch>`
+  with the title and description filled in.
+
+Publish the page as a private artifact if you have a tool for that (it's one self-contained HTML
+file). Otherwise open it locally (`xdg-open` / `open`). Look at it once before handing it over:
+open a changed file and check the marked lines match the diff.
+
+## 5. Hand over
+
+Tell the user, briefly:
+
+- The link, and the send order.
+- What each branch was tested with, by whom, and anything still unverified.
+- Sending: the button opens GitHub's form; nothing is sent until they click **Create pull request**.
+  They must be signed in to GitHub as the fork's owner. Another account gets "Validation failed:
+  must be a collaborator", which is the most common failure.
+- Edits on the page change the PR, not the commit message. If they want the commit to match, amend it
+  and force-push the branch before sending.
+
+When they want changes, edit the branches or the manifest and rebuild. Their in-browser edits survive
+a rebuild of the same page title; **Reset** brings back your draft.
+
+## Troubleshooting
+
+- **"must be a collaborator"**: the browser is signed in to a GitHub account that doesn't own the fork.
+  Switch accounts and press the button again. Don't add the other account as a collaborator: the
+  PR would then be opened by that account.
+- **Description too long for a link**: GitHub ignores very long prefilled URLs. The page warns past
+  about 7,500 characters; use Copy and paste the description into the form.
+- **Branch not found**: fetch the fork (`git fetch fork`) and set `ref` to `fork/branch`.
+- **Files listed without content**: files over 400 KB, or past the page's 12 MB budget, are listed
+  but not embedded. Changed files are embedded first.
