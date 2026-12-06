@@ -1,6 +1,9 @@
 {
   "name": "pr-drafts",
-  "owner": {"name": "Ryan Hayden"},
+  "description": "Skills for contributing pull requests to other people's projects.",
+  "owner": {
+    "name": "Ryan Hayden"
+  },
   "plugins": [
     {
       "name": "pr-drafts",
