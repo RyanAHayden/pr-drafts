@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
+<meta name="claude:search" content="A pull request review page laid out like GitHub: the PR's title and editable description on the left, the changed files in the middle, and every diff stacked on the right. Reviewers step through changes, expand context, mark files viewed, comment on lines and open GitHub's new pull request form.">
 <style>
-/* Matches github.com (Primer): system fonts, its light and dark palettes, diff and syntax colours,
-   underline tabs, grey buttons with one green primary. Layout: header with the PRs as tabs;
-   files | code | draft. Below 900px they stack: PRs, draft, files, code */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1117);--ink:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--zone:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);--coi:light-dark(#0969da,#4493f8);--green:light-dark(#1f883d,#238636);--btn:light-dark(#f6f8fa,#212830);--btnh:light-dark(#eff2f5,#262c36);--add:light-dark(#dafbe1,rgba(46,160,67,.15));--addn:light-dark(#aceebb,rgba(63,185,80,.3));--addm:light-dark(#1a7f37,#3fb950);--del:light-dark(#ffebe9,rgba(248,81,73,.1));--deln:light-dark(#ffcecb,rgba(248,81,73,.3));--delm:light-dark(#d1242f,#f85149);--hit:light-dark(#fff8c5,rgba(187,128,9,.4));--kw:light-dark(#cf222e,#ff7b72);--str:light-dark(#0a3069,#a5d6ff);--cm:light-dark(#59636e,#9198a1);--num:light-dark(#0550ae,#79c0ff);--fn:light-dark(#6639ba,#d2a8ff);--sel:light-dark(#ddf4ff,rgba(56,139,253,.15))}
+/* Matches github.com (Primer): system fonts, its light and dark palettes, diff and syntax colours.
+   Layout: PR | files | code, each scrolling on its own. Below 900px they stack. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d1117);--ink:light-dark(#1f2328,#f0f6fc);--mute:light-dark(#59636e,#9198a1);--zone:light-dark(#f6f8fa,#151b23);--line:light-dark(#d1d9e0,#3d444d);--coi:light-dark(#0969da,#4493f8);--green:light-dark(#1f883d,#238636);--btn:light-dark(#f6f8fa,#212830);--btnh:light-dark(#eff2f5,#262c36);--add:light-dark(#dafbe1,rgba(46,160,67,.15));--addn:light-dark(#aceebb,rgba(63,185,80,.3));--addm:light-dark(#1a7f37,#3fb950);--del:light-dark(#ffebe9,rgba(248,81,73,.1));--deln:light-dark(#ffcecb,rgba(248,81,73,.3));--delm:light-dark(#d1242f,#f85149);--hit:light-dark(#fff8c5,rgba(187,128,9,.4));--kw:light-dark(#cf222e,#ff7b72);--str:light-dark(#0a3069,#a5d6ff);--cm:light-dark(#59636e,#9198a1);--num:light-dark(#0550ae,#79c0ff);--fn:light-dark(#6639ba,#d2a8ff);--sel:light-dark(#ddf4ff,rgba(56,139,253,.15));--gap:light-dark(#ddf4ff,rgba(56,139,253,.1))}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;display:flex;flex-direction:column;overflow-x:clip}
 button,input,textarea{font:inherit;color:inherit}
@@ -19,24 +20,36 @@ a{color:var(--coi)}
 code,.mono,kbd{font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;font-size:12px}
 code{background:var(--zone);padding:.15em .35em;border-radius:6px}
 kbd{border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:0 4px}
-.top{background:var(--zone);border-bottom:1px solid var(--line);padding:14px max(16px,2vw) 0;flex:none}
-.top h1{font-size:20px;font-weight:600;line-height:1.25;margin:0}
-.top .sub{color:var(--mute);font-size:13px;margin:2px 0 6px}
-.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin}
-.tab{flex:none;max-width:300px;border:0;border-bottom:2px solid transparent;background:none;color:var(--ink);padding:8px 10px;cursor:pointer;text-align:left;display:flex;gap:8px;align-items:center;min-height:44px}
-.tab:hover span{background:var(--btnh)}
-.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px 6px;border-radius:6px}
-.tab b{font-size:12px;font-weight:500;min-width:20px;text-align:center;padding:0 6px;border-radius:99px;background:var(--line)}
-.tab[aria-selected=true]{border-bottom-color:#fd8c73;font-weight:600}
-.tab.hold span,.tab.optional span{color:var(--mute)}
-.app{flex:1;display:grid;grid-template-columns:280px minmax(0,1fr) 360px;min-height:0}
-.side,.draft{overflow:auto;padding:12px}
-.side{border-right:1px solid var(--line)}
-.draft{border-left:1px solid var(--line);display:flex;flex-direction:column;gap:12px}
+.top{background:var(--zone);border-bottom:1px solid var(--line);padding:8px max(16px,1.5vw);flex:none;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.top h1{font-size:16px;font-weight:600;margin:0}
+.top .sub{color:var(--mute);font-size:13px;margin:0}
+.app{flex:1;display:grid;grid-template-columns:minmax(300px,380px) 250px minmax(0,1fr);min-height:0}
+.pr,.side{overflow:auto;padding:16px;border-right:1px solid var(--line)}
+.pr{display:flex;flex-direction:column;gap:14px}
+.pr>*{flex:none}
 .view{display:flex;flex-direction:column;min-height:0}
 input[type=search],input[type=text],textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:5px 12px;font-size:14px;line-height:20px;min-height:32px}
 input:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--coi);outline-offset:-1px}
-textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;min-height:260px;flex:1;resize:vertical;background:var(--zone)}
+#t{font-size:20px;line-height:28px;font-weight:600;padding:4px 10px}
+.prs{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.prs button{display:flex;gap:8px;align-items:center;border:0;border-top:1px solid var(--line);background:var(--bg);padding:8px 10px;text-align:left;cursor:pointer;min-height:40px}
+.prs button:first-child{border-top:0}.prs button:hover{background:var(--zone)}
+.prs button[aria-current=true]{background:var(--sel);font-weight:600}
+.prs b{font-size:12px;font-weight:500;min-width:20px;text-align:center;padding:0 6px;border-radius:99px;background:var(--line)}
+.prs span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.prs .optional span,.prs .hold span{color:var(--mute)}
+.state{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--mute)}
+.state code{color:var(--coi)}
+.cbox{border:1px solid var(--line);border-radius:6px;display:flex;flex-direction:column;min-height:320px}
+.chead{display:flex;align-items:flex-end;gap:4px;background:var(--zone);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;padding:8px 8px 0}
+.chead button{border:1px solid transparent;border-bottom:0;background:none;border-radius:6px 6px 0 0;padding:6px 14px;cursor:pointer;margin-bottom:-1px;color:var(--mute)}
+.chead button[aria-pressed=true]{background:var(--bg);border-color:var(--line);color:var(--ink)}
+.chead .cmt{margin-left:auto;margin-bottom:6px}
+textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;flex:1;resize:vertical;border:0;border-radius:0 0 6px 6px;min-height:280px}
+.md{flex:1;padding:12px 16px;overflow-wrap:anywhere}
+.md>:first-child{margin-top:0}.md h1,.md h2{border-bottom:1px solid var(--line);padding-bottom:.3em}.md h1{font-size:1.6em}.md h2{font-size:1.3em}.md h3{font-size:1.1em}
+.md code{font-size:85%;padding:.2em .4em}.md pre{background:var(--zone);padding:12px;border-radius:6px;overflow:auto}.md pre code{padding:0;background:none}
+.md blockquote{margin:0;padding:0 1em;color:var(--mute);border-left:.25em solid var(--line)}.md ul,.md ol{padding-left:2em}.md hr{border:0;border-top:1px solid var(--line)}
 .seg{display:flex;margin:8px 0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--zone)}
 .seg button{flex:1;border:0;background:transparent;padding:4px;cursor:pointer;min-height:32px;font-weight:500}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 0 0 1px var(--line);border-radius:6px}
@@ -44,32 +57,49 @@ textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,mono
 .files li{padding:4px 8px;border-radius:6px;cursor:pointer;display:flex;gap:6px;align-items:center;min-height:32px}
 .files li:hover{background:var(--btnh)}
 .files li.on{background:var(--sel);font-weight:600}
-.files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.files .dir{color:var(--mute);cursor:default}
-.files .dir:hover{background:none}
+.files li.vd .nm{color:var(--mute)}
+.files .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.files .dir{color:var(--mute);cursor:default}.files .dir:hover{background:none}
 .st{display:inline-block;font:600 10px/13px ui-monospace,monospace;width:16px;height:16px;text-align:center;border:1.5px solid;border-radius:4px;flex:none}
 .st.M{color:light-dark(#9a6700,#d29922)}.st.A{color:var(--addm)}.st.D{color:var(--delm)}.st.R,.st.C{color:var(--mute)}
 .n{white-space:nowrap;font-size:12px;font-weight:600}.n .p{color:var(--addm)}.n .m{color:var(--delm)}
-.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--zone);flex-wrap:wrap}
-.bar .path{font-weight:600;flex:1;overflow-wrap:anywhere}
-.bar input{max-width:260px}
-.btn{border:1px solid var(--line);background:var(--btn);border-radius:6px;padding:0 12px;cursor:pointer;height:32px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;white-space:nowrap;font-weight:500}
+.bar{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--zone);flex:none}
+.bar .path{font-weight:600;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar input{max-width:240px}
+.cnt{font-size:12px;color:var(--mute);width:6.5em;text-align:right;font-variant-numeric:tabular-nums;flex:none}
+.btn{border:1px solid var(--line);background:var(--btn);border-radius:6px;padding:0 12px;cursor:pointer;height:32px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;white-space:nowrap;font-weight:500;flex:none}
 .btn:hover{background:var(--btnh)}
+.btn.sq{width:32px;padding:0}
+.btn.sm{height:28px;padding:0 8px;font-size:12px}
 .btn.pri{background:var(--green);border-color:rgba(31,35,40,.15);color:#fff}
 .btn.pri:hover{filter:brightness(.95)}
 .btn.off{opacity:.5;pointer-events:none}
-.code{flex:1;overflow:auto;font:12px/20px ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;tab-size:4;font-variant-ligatures:none}
-.l{display:flex;white-space:pre;min-width:max-content}
-.l i{font-style:normal;color:var(--mute);width:5em;text-align:right;padding-right:10px;flex:none;user-select:none;position:sticky;left:0;background:var(--bg)}
-.l::after{content:none}
-.l>span{padding-left:22px;position:relative}
-.l.a{background:var(--add)}.l.a i{background:var(--addn);color:var(--ink)}
-.l.d{background:var(--del)}.l.d i{background:var(--deln);color:var(--ink)}
+.code{flex:1;overflow:auto;padding:12px;font:12px/20px ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;tab-size:4;font-variant-ligatures:none;scroll-padding-top:56px}
+.fc{border:1px solid var(--line);border-radius:6px;margin-bottom:16px;background:var(--bg)}
+.fh{position:sticky;top:-12px;z-index:3;display:flex;gap:8px;align-items:center;padding:6px 8px;background:var(--zone);border-bottom:1px solid var(--line);border-radius:6px 6px 0 0;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
+.fc.shut .fh{border-bottom:0;border-radius:6px}
+.fh .fp{flex:1;font-weight:600;overflow-wrap:anywhere;cursor:pointer}
+.tg{border:0;background:none;cursor:pointer;width:28px;height:28px;border-radius:6px;color:var(--mute)}
+.tg:hover{background:var(--btnh)}
+.vw{display:flex;gap:6px;align-items:center;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 8px;height:28px;cursor:pointer;background:var(--btn)}
+.vw:has(input:checked){background:var(--sel);border-color:var(--coi)}
+.fb{overflow-x:auto}
+.l{display:flex;white-space:pre;min-width:max-content;position:relative}
+.l em{display:flex;flex:none;position:sticky;left:0;z-index:1;background:var(--bg);font-style:normal}
+.l i{font-style:normal;color:var(--mute);width:4.2em;text-align:right;padding-right:8px;user-select:none}
+.l>span{padding-left:22px;position:relative;padding-right:16px}
+.l.a{background:var(--add)}.l.a em{background:var(--addn)}.l.a i{color:var(--ink)}
+.l.d{background:var(--del)}.l.d em{background:var(--deln)}.l.d i{color:var(--ink)}
 .l.a>span::before,.l.d>span::before{position:absolute;left:8px}
 .l.a>span::before{content:"+"}.l.d>span::before{content:"-"}
+.cb{display:none;position:absolute;left:calc(8.4em - 10px);top:0;z-index:2;width:20px;height:20px;border:0;border-radius:6px;background:var(--coi);color:#fff;font:600 14px/20px -apple-system,sans-serif;cursor:pointer;padding:0}
+.cm-on .l:hover .cb,.cm-on .cb:focus-visible{display:block}
+.cmode .l{cursor:cell}
+.gap{display:flex;background:var(--gap);color:var(--mute);cursor:pointer;min-height:28px;align-items:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.gap:hover{color:var(--coi)}.gap b{width:8.4em;text-align:center;font-weight:400;flex:none}
 .l.flash{animation:fl 1.2s}
-@keyframes fl{from{background:var(--hit)}}
-@media(prefers-reduced-motion:reduce){.l.flash{animation:none;outline:2px solid var(--hit)}}
+@keyframes fl{from{box-shadow:inset 4px 0 0 var(--coi);background:var(--hit)}}
+@media(prefers-reduced-motion:reduce){.l.flash{animation:none;box-shadow:inset 4px 0 0 var(--coi)}}
 .k{color:var(--kw)}.s{color:var(--str)}.c{color:var(--cm)}.u{color:var(--num)}.f{color:var(--fn)}
 .h{background:var(--hit);border-radius:2px;color:inherit}
 .refs{flex:none;max-height:42%;overflow:auto;border-top:1px solid var(--line);background:var(--bg)}
@@ -80,60 +110,36 @@ textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,mono
 .refs .r span{overflow:hidden;text-overflow:ellipsis}
 .refs .r:hover{background:var(--sel)}
 .refs .r em{font-style:normal;color:var(--mute);width:4em;text-align:right;flex:none}
-.ov{padding:20px max(16px,2vw);max-width:920px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif}
-.ov h2{font-size:26px;font-weight:400;line-height:1.25;margin:0 0 8px;text-wrap:balance}
-.ov .meta{color:var(--mute);margin:0 0 16px;overflow-wrap:anywhere}
-.ov .box{border:1px solid var(--line);border-radius:6px;overflow:hidden;margin:8px 0 20px}
-.ov table{border-collapse:collapse;width:100%}
-.ov td{padding:8px 12px;border-top:1px solid var(--line)}
-.ov tr:first-child td{border-top:0}
-.ov td.num{text-align:right;width:4em}
-.ov td:first-child{width:2.6em}
-.ov tr[data-p]{cursor:pointer}.ov tr[data-p]:hover td{background:var(--zone)}
-.ov h3{font-size:16px;font-weight:600;margin:20px 0 6px;padding-bottom:6px;border-bottom:1px solid var(--line)}
-.ov li{margin:4px 0}
+.empty{padding:24px;color:var(--mute);font:14px -apple-system,sans-serif}
+h3{font-size:14px;font-weight:600;margin:0 0 6px}
+.notes ul{margin:0;padding-left:20px}.notes li{margin:4px 0}
 .small{font-size:12px;color:var(--mute);margin:0}
 .warn{background:light-dark(#fff8c5,rgba(187,128,9,.15));border:1px solid light-dark(rgba(212,167,44,.4),rgba(187,128,9,.4));border-radius:6px;padding:8px 12px;font-size:13px;margin:0}
 .badge{font-size:12px;font-weight:500;padding:0 10px;line-height:24px;border-radius:99px;background:var(--green);color:#fff}
 .badge.optional{background:transparent;color:var(--mute);border:1px solid var(--line)}
 .badge.hold{background:light-dark(#59636e,#656c76)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-label{font-weight:600;display:flex;flex-direction:column;gap:6px}
-.cm{font-size:13px;border-top:1px solid var(--line);padding-top:10px}
+label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
+.cm{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 .cm div{display:flex;gap:8px;margin-top:4px}.cm code{color:var(--coi);flex:none;background:none;padding:0}
-@media(max-width:1200px){.app{grid-template-columns:240px minmax(0,1fr) 310px}}
-@media(max-width:900px){body{display:block;height:auto}html{height:auto}.app{display:flex;flex-direction:column}.draft{order:-1;border:0}.side{border:0;max-height:45vh}.code{max-height:75vh}.refs{max-height:60vh}textarea{min-height:200px}input[type=search],input[type=text]{font-size:16px}}
+@media(max-width:1200px){.app{grid-template-columns:320px 210px minmax(0,1fr)}}
+@media(max-width:900px){body{display:block;height:auto}html{height:auto}.app{display:flex;flex-direction:column}.pr,.side{border-right:0;border-bottom:1px solid var(--line)}.side{max-height:40vh}.code{max-height:85vh}.bar{flex-wrap:wrap}.bar input{max-width:none;flex:1 1 100%}input[type=search],input[type=text],textarea{font-size:16px}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 id="ttl">__TITLE__</h1>
   <p class="sub" id="sub"></p>
-  <nav class="tabs" id="tabs" role="tablist" aria-label="Pull requests in send order"></nav>
 </header>
 <main class="app">
-  <aside class="side" aria-label="Files">
-    <input type="search" id="ff" placeholder="Find file" aria-label="Find file">
-    <div class="seg" role="group" aria-label="Which files">
-      <button id="mChanged" aria-pressed="true">Changed</button><button id="mAll" aria-pressed="false">All files</button>
+  <section class="pr" id="pr" aria-label="Pull request">
+    <nav class="prs" id="prs" aria-label="Pull requests in send order"></nav>
+    <div class="state"><span class="badge" id="badge"></span><span id="meta"></span></div>
+    <label class="t" for="t">Title<input type="text" id="t"></label>
+    <div class="cbox" id="desc">
+      <div class="chead" role="group" aria-label="Description"><button id="vWrite" aria-pressed="true">Write</button><button id="vPrev" aria-pressed="false">Preview</button><button class="btn sm cmt" id="dcom" hidden>Comment</button></div>
+      <textarea id="b" spellcheck="true" aria-label="Description (Markdown)"></textarea><div class="md" id="md" hidden></div>
     </div>
-    <ul class="files" id="files"></ul>
-  </aside>
-  <section class="view">
-    <div class="bar">
-      <button class="btn" id="home" title="PR overview">Overview</button>
-      <span class="path mono" id="path"></span>
-      <button class="btn" id="prev" title="Previous change (p)">↑ Change</button>
-      <button class="btn" id="next" title="Next change (n)">↓ Change</button>
-      <input type="search" id="q" placeholder="Search code ( / )" aria-label="Search code">
-    </div>
-    <div class="code" id="code" tabindex="0"></div>
-    <section class="refs" id="refs" hidden aria-live="polite"></section>
-  </section>
-  <aside class="draft" aria-label="PR draft">
-    <div class="row" style="align-items:center"><span class="badge" id="badge"></span><span class="small" id="pos"></span></div>
-    <label for="t">Title<input type="text" id="t"></label>
-    <label for="b" style="flex:1">Description (Markdown)<textarea id="b" spellcheck="true"></textarea></label>
     <div class="row">
       <a class="btn pri" id="send" target="_blank" rel="noopener">Open PR form on GitHub</a>
       <button class="btn" id="copy">Copy description</button>
@@ -141,8 +147,29 @@ label{font-weight:600;display:flex;flex-direction:column;gap:6px}
     </div>
     <p class="small" id="sendnote"></p>
     <p class="warn" id="warn" hidden></p>
+    <div class="notes" id="notes"></div>
     <div class="cm" id="commits"></div>
+    <p class="small" id="chint"></p>
+  </section>
+  <aside class="side" aria-label="Files">
+    <input type="search" id="ff" placeholder="Filter files" aria-label="Filter files">
+    <div class="seg" role="group" aria-label="Which files">
+      <button id="mChanged" aria-pressed="true">Changed</button><button id="mAll" aria-pressed="false">All files</button>
+    </div>
+    <ul class="files" id="files"></ul>
   </aside>
+  <section class="view">
+    <div class="bar">
+      <button class="btn" id="home" hidden>← All changes</button>
+      <span class="path" id="path"></span>
+      <span class="cnt" id="cnt" aria-live="polite"></span>
+      <button class="btn sq" id="prev" title="Previous change (p)" aria-label="Previous change">↑</button>
+      <button class="btn sq" id="next" title="Next change (n)" aria-label="Next change">↓</button>
+      <input type="search" id="q" placeholder="Search code ( / )" aria-label="Search code">
+    </div>
+    <div class="code" id="code" tabindex="0"></div>
+    <section class="refs" id="refs" hidden aria-live="polite"></section>
+  </section>
 </main>
 <script>
 const DATA=/*__DATA__*/null;
@@ -152,12 +179,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const reEsc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const KEY='pr-drafts:'+DATA.upstream+':'+DATA.title;
 let S={};try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
-S.edits=S.edits||{};S.pr=Math.min(S.pr||0,DATA.prs.length-1);S.mode=S.mode||'changed';
+S.edits=S.edits||{};S.viewed=S.viewed||{};S.pr=Math.min(S.pr||0,DATA.prs.length-1);S.mode=S.mode||'changed';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const P=()=>DATA.prs[S.pr];
 const ed=(p,k)=>(S.edits[p.branch]||{})[k]??p[k];
 const owner=DATA.fork.split('/')[0];
-let path=null,HIT=null,marks=[],mi=-1;
+const CTX=3;
+// view state: one file on its own (single) or every change; what is opened up
+let single=null,HIT=null,marks=[],mi=-1,shut=new Set(),full=new Set(),gaps=new Set();
+const viewed=()=>S.viewed[P().branch]||(S.viewed[P().branch]={});
 
 // inline markdown for notes: `code`, **bold**, [text](https://...)
 const md=s=>esc(s).replace(/`([^`]+)`/g,'<code>$1</code>').replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\[([^\]]+)\]\((https?:[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
@@ -184,15 +214,65 @@ function hl(s,st,ext){
   return o;
 }
 
-function tabs(){
-  $('tabs').innerHTML=DATA.prs.map((p,i)=>`<button class="tab ${esc(p.status||'ready')}" role="tab" aria-selected="${i===S.pr}" data-i="${i}" title="${esc(ed(p,'title'))}"><b>${i+1}</b><span>${esc(ed(p,'title'))}</span></button>`).join('');
-}
-function sub(){$('sub').textContent=`${DATA.fork} → ${DATA.upstream} · ${DATA.base} · ${DATA.prs.length} PRs in the order to send them`}
+// Small GitHub-flavoured subset for the description preview: headings, lists, quotes,
+// fences, rules, paragraphs, inline code/bold/italic/links. Escapes first, so raw HTML
+// shows as text; HTML comments (PR template hints) are hidden as on GitHub.
+function mdDoc(src){
+  const inl=t=>{const codes=[];t=esc(t).replace(/`([^`]+)`/g,(_,c)=>`\0${codes.push(c)-1}\0`);
+    t=t.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>').replace(/(^|[^\w*])[*_]([^*_\s][^*_]*)[*_](?![\w*])/g,'$1<em>$2</em>');
+    return t.replace(/\0(\d+)\0/g,(_,i)=>`<code>${codes[i]}</code>`)};
+  const L=src.replace(/<!--[\s\S]*?-->/g,'').split('\n'),out=[];let i=0;
+  while(i<L.length){const l=L[i];let m;
+    if(/^\s*```/.test(l)){const b=[];while(++i<L.length&&!/^\s*```/.test(L[i]))b.push(L[i]);i++;out.push(`<pre><code>${esc(b.join('\n'))}</code></pre>`)}
+    else if(m=l.match(/^(#{1,6})\s+(.*)/)){out.push(`<h${m[1].length}>${inl(m[2])}</h${m[1].length}>`);i++}
+    else if(/^\s*([-*_])(\s*\1){2,}\s*$/.test(l)){out.push('<hr>');i++}
+    else if(/^\s*>/.test(l)){const b=[];while(i<L.length&&/^\s*>/.test(L[i]))b.push(L[i++].replace(/^\s*>\s?/,''));out.push(`<blockquote>${mdDoc(b.join('\n'))}</blockquote>`)}
+    else if(m=l.match(/^\s*([-*+]|\d+[.)])\s+/)){const tag=/\d/.test(m[1])?'ol':'ul',re=/^\s*([-*+]|\d+[.)])\s+/,it=[];
+      while(i<L.length&&L[i].trim()){const k=L[i].match(re);if(k&&/\d/.test(k[1])!==(tag==='ol'))break;if(k)it.push(L[i].replace(re,''));else it[it.length-1]+=' '+L[i].trim();i++}
+      out.push(`<${tag}>${it.map(x=>`<li>${inl(x)}</li>`).join('')}</${tag}>`)}
+    else if(!l.trim())i++;
+    else{const b=[];while(i<L.length&&L[i].trim()&&!/^(#{1,6}\s|\s*```|\s*>|\s*([-*+]|\d+[.)])\s)/.test(L[i]))b.push(L[i++]);out.push(`<p>${inl(b.join("\n")).replace(/\n/g,"<br>")}</p>`)}}
+  return out.join('')}
 
+function sub(){$('sub').textContent=`${DATA.fork} → ${DATA.upstream} · ${DATA.base} · ${DATA.prs.length} PR${DATA.prs.length===1?'':'s'} in the order to send them`}
+
+// ---- left column: the PR
+function prList(){
+  $('prs').hidden=DATA.prs.length<2;
+  $('prs').innerHTML=DATA.prs.map((p,i)=>`<button class="${esc(p.status||'ready')}" data-i="${i}" aria-current="${i===S.pr}" title="${esc(ed(p,'title'))}"><b>${i+1}</b><span>${esc(ed(p,'title'))}</span></button>`).join('');
+}
+function view(prev){S.preview=prev;$('vWrite').setAttribute('aria-pressed',!prev);$('vPrev').setAttribute('aria-pressed',prev);
+  $('b').hidden=prev;$('md').hidden=!prev;if(prev)$('md').innerHTML=mdDoc($('b').value)||'<p class="small">Nothing to preview</p>';place()}
+function draft(){
+  const p=P(),t=ed(p,'title'),st=p.status||'ready';
+  const add=p.files.reduce((a,f)=>a+f.add,0),del=p.files.reduce((a,f)=>a+f.del,0);
+  $('t').value=t;$('b').value=ed(p,'body');view(!!S.preview);
+  $('badge').textContent={ready:'Ready',optional:'Optional',hold:'On hold'}[st]||st;$('badge').className='badge '+st;
+  $('meta').innerHTML=`${esc(owner)} wants to merge ${p.commits.length} commit${p.commits.length===1?'':'s'} into <code>${esc(DATA.base)}</code> from <code>${esc(owner)}:${esc(p.branch)}</code> · <span class="n"><span class="p">+${add}</span> <span class="m">−${del}</span></span>`;
+  link();
+  const co=p.commits.filter(c=>c.coauthors);
+  $('warn').hidden=!co.length;$('warn').textContent=co.length?`Co-authored-by in ${co.length} commit${co.length>1?'s':''}: ${co.map(c=>c.coauthors).join('; ')}`:'';
+  $('notes').innerHTML=(p.notes.length?`<h3>Reviewer notes</h3><ul>${p.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:'')+
+    (DATA.notes.length?`<h3 style="margin-top:12px">About this set</h3><ul>${DATA.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:'');
+  $('commits').innerHTML=`<h3>Commits</h3>`+p.commits.map(c=>`<div><code>${esc(c.sha.slice(0,7))}</code><span>${esc(c.subject)} <span class="small">· ${esc(c.author)}</span></span></div>`).join('')+
+    (p.commits.some(c=>c.subject!==t)?'<p class="small">Editing the title here changes the PR, not the commit message.</p>':'');
+}
+function link(){
+  const p=P(),a=$('send');
+  if(p.status==='hold'){a.classList.add('off');a.removeAttribute('href');$('sendnote').textContent='On hold: '+(p.notes[0]||'not for sending.');return}
+  const q=new URLSearchParams({expand:'1',title:$('t').value,body:$('b').value}).toString().replace(/\+/g,'%20');
+  const url=`https://github.com/${DATA.upstream}/compare/${encodeURIComponent(DATA.base)}...${owner}:${DATA.fork.split('/')[1]}:${encodeURIComponent(p.branch)}?${q}`;
+  a.classList.remove('off');a.href=url;
+  $('sendnote').textContent=`Opens GitHub's new-PR form for ${owner}:${p.branch} → ${DATA.upstream}:${DATA.base}, filled in from here. Nothing is sent until you click Create pull request there. Be signed in to GitHub as ${owner}: another account gets "must be a collaborator".`+(url.length>7500?' This description is too long for a link: use Copy and paste it in.':'');
+}
+function editSave(){const p=P();S.edits[p.branch]={title:$('t').value,body:$('b').value};save();link();prList()}
+
+// ---- middle column: files
 function fileList(){
-  const p=P(),q=$('ff').value.toLowerCase(),ch=new Map(p.files.map(f=>[f.path,f]));
+  const p=P(),q=$('ff').value.toLowerCase(),ch=new Map(p.files.map(f=>[f.path,f])),vd=viewed();
   $('mChanged').setAttribute('aria-pressed',S.mode==='changed');$('mAll').setAttribute('aria-pressed',S.mode==='all');
-  const item=(f,name,depth)=>`<li data-p="${esc(f.path)}" class="${f.path===path?'on':''}" style="padding-left:${6+depth*12}px">${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="nm" title="${esc(f.path)}">${esc(name)}</span>${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}</li>`;
+  const item=(f,name,depth)=>`<li data-p="${esc(f.path)}" class="${f.path===single?'on':''}${vd[f.path]?' vd':''}" style="padding-left:${6+depth*12}px">${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="nm" title="${esc(f.path)}"><bdi>${esc(name)}</bdi></span>${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}</li>`;
   if(S.mode==='changed'){
     const fs=p.files.filter(f=>f.path.toLowerCase().includes(q));
     $('files').innerHTML=fs.map(f=>item(f,f.path,0)).join('')||'<li class="dir">No changed files match</li>';return;
@@ -207,43 +287,69 @@ function fileList(){
   $('files').innerHTML=out||'<li class="dir">No files match</li>';
 }
 
-function overview(){
-  path=null;$('path').textContent='';const p=P();
-  const add=p.files.reduce((a,f)=>a+f.add,0),del=p.files.reduce((a,f)=>a+f.del,0);
-  $('code').innerHTML=`<div class="ov"><h2>${esc(ed(p,'title'))}</h2>
-  <p class="meta"><code>${esc(owner)}:${esc(p.branch)}</code> onto <code>${esc(DATA.base)}</code> at <code>${esc(p.base.slice(0,8))}</code> · ${p.commits.length} commit${p.commits.length===1?'':'s'} · <span class="n"><span class="p">+${add}</span> <span class="m">−${del}</span></span></p>
-  ${p.notes.length?`<h3>Reviewer notes</h3><ul>${p.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:''}
-  <h3>Files changed</h3><div class="box" style="overflow-x:auto"><table><tbody>${p.files.map(f=>`<tr data-p="${esc(f.path)}"><td><span class="st ${f.status}">${f.status}</span></td><td class="mono" style="overflow-wrap:anywhere">${f.old?esc(f.old)+' → ':''}${esc(f.path)}</td><td class="num n p">+${f.add}</td><td class="num n m">−${f.del}</td></tr>`).join('')}</tbody></table></div>
-  ${DATA.notes.length?`<h3>About this set</h3><ul>${DATA.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:''}
-  <p class="small">Double-click any name in the code for its definitions and every use across the branch. <kbd>n</kbd> / <kbd>p</kbd> step through changes, <kbd>/</kbd> searches.</p></div>`;
-  marks=[];mi=-1;fileList();
-}
-
-function openFile(x,line){
-  const p=P();path=x;$('path').textContent=x;
-  const sha=p.tree[x],txt=DATA.blobs[sha],f=p.files.find(g=>g.path===x);
-  if(txt==null){$('code').innerHTML=`<div class="ov"><p>${sha in DATA.blobs?'Binary file, not shown.':'Too large to embed in this page.'}</p></div>`;marks=[];fileList();return}
+// ---- right column: diffs
+// Every line of a file as {t:' '|'a'|'d', o: old number, n: new number, h: highlighted html}.
+function rowsOf(x,f){
+  const p=P(),txt=DATA.blobs[p.tree[x]];if(txt==null)return null;
   const ext=(x.split('/').pop().includes('.')?x.split('.').pop():x.split('/').pop()).toLowerCase();
   const L=txt.split('\n');if(L.at(-1)==='')L.pop();
-  const out=[],st={c:false},gst={c:false};marks=[];
-  const row=(cls,num,s,state)=>`<div class="l${cls}"${num&&!cls.includes('d')?` id="L${num}"`:''}><i>${num}</i><span>${hl(s,state,ext)||' '}</span></div>`;
-  if(f&&f.status==='D'){L.forEach((s,k)=>out.push(row(' d',k+1,s,st)));marks=[0]}
-  else{
-    const adds=new Set(f?f.adds:[]),dels=new Map((f?f.dels:[]).map(d=>[d[0],d]));let prevCh=false;
-    for(let n=1;n<=L.length+1;n++){
-      if(dels.has(n)){const [,old,ls]=dels.get(n);if(!prevCh)marks.push(out.length);ls.forEach((s,k)=>out.push(row(' d',old+k,s,gst)));prevCh=true}
-      if(n>L.length)break;
-      const a=adds.has(n);if(a&&!prevCh)marks.push(out.length);prevCh=a;out.push(row(a?' a':'',n,L[n-1],st));
-    }
+  const st={c:false},gst={c:false},R=[];
+  if(f&&f.status==='D'){L.forEach((s,k)=>R.push({t:'d',o:k+1,h:hl(s,st,ext)}));return R}
+  const adds=new Set(f&&f.adds||[]),dels=new Map((f&&f.dels||[]).map(d=>[d[0],d]));let o=1;
+  for(let n=1;n<=L.length+1;n++){
+    if(dels.has(n)){const [,old,ls]=dels.get(n);ls.forEach((s,k)=>R.push({t:'d',o:old+k,h:hl(s,gst,ext)}));o=old+ls.length}
+    if(n>L.length)break;
+    if(adds.has(n))R.push({t:'a',n,h:hl(L[n-1],st,ext)});else R.push({t:' ',o:o++,n,h:hl(L[n-1],st,ext)});
   }
-  $('code').innerHTML=out.join('');mi=-1;fileList();
-  if(line>0)jump(line);else if(line===-1)return;else if(marks.length)step(1);else $('code').scrollTop=0;
+  return R;
 }
-function jump(n){const el=$('L'+n);if(!el)return;el.scrollIntoView({block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
+const anchorOf=(x,r)=>`${P().branch} ${x}:${r.t==='d'?'L'+r.o:'R'+r.n}`;
+function card(f,all){
+  const x=f.path,closed=!all&&shut.has(x),vd=!!viewed()[x];
+  const head=`<div class="fh"><button class="tg" aria-expanded="${!closed}" aria-label="${closed?'Show':'Hide'} ${esc(x)}">${closed?'▸':'▾'}</button>${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="fp mono" title="Open this file">${f.old?esc(f.old)+' → ':''}${esc(x)}</span>${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}${f.status&&f.status!=='D'?`<button class="btn sm xa">${full.has(x)?'Collapse context':'Expand all'}</button>`:''}${f.status?`<label class="vw"><input type="checkbox"${vd?' checked':''}> Viewed</label>`:''}</div>`;
+  if(closed)return `<div class="fc shut" data-p="${esc(x)}">${head}</div>`;
+  const R=rowsOf(x,f);
+  if(!R)return `<div class="fc" data-p="${esc(x)}">${head}<div class="empty">${P().tree[x] in DATA.blobs?'Binary file, not shown.':'Too large to embed in this page.'}</div></div>`;
+  const show=R.map(()=>all||full.has(x));
+  R.forEach((r,i)=>{if(r.t!==' ')for(let k=Math.max(0,i-CTX);k<=Math.min(R.length-1,i+CTX);k++)show[k]=true});
+  const out=[];let prevCh=false;
+  for(let i=0;i<R.length;){
+    if(!show[i]){let j=i;while(j<R.length&&!show[j])j++;const key=x+'|'+i;
+      if(gaps.has(key))for(let k=i;k<j;k++)show[k]=true;
+      else{out.push(`<div class="gap" data-g="${esc(key)}"><b>↕</b>Expand ${j-i} unchanged line${j-i===1?'':'s'}</div>`);i=j;prevCh=false;continue}}
+    const r=R[i],ch=r.t!==' ';
+    out.push(`<div class="l${ch?' '+r.t:''}${ch&&!prevCh?' cs':''}" data-a="${esc(anchorOf(x,r))}"><em><i>${r.o||''}</i><i>${r.n||''}</i></em><button class="cb" tabindex="-1" aria-label="Comment on this line">+</button><span>${r.h||' '}</span></div>`);
+    prevCh=ch;i++;
+  }
+  return `<div class="fc" data-p="${esc(x)}">${head}<div class="fb">${out.join('')}</div></div>`;
+}
+// Re-render the diffs, keeping the reader where they were.
+function code(keep){
+  const c=$('code'),y=c.scrollTop,p=P();
+  $('home').hidden=!single;$('path').textContent=single||`${p.files.length} file${p.files.length===1?'':'s'} changed`;
+  if(single){const f=p.files.find(g=>g.path===single)||{path:single};c.innerHTML=card(f,true)}
+  else c.innerHTML=p.files.map(f=>card(f,false)).join('')||'<div class="empty">No changes on this branch.</div>';
+  marks=[...c.querySelectorAll('.cs')];if(!keep)mi=-1;else mi=Math.min(mi,marks.length-1);count();
+  c.scrollTop=keep?y:0;fileList();place();
+}
+function count(){$('cnt').textContent=marks.length?`${mi<0?'–':mi+1} / ${marks.length}`:'No changes'}
+// Scroll only the code pane, never the page, so the toolbar stays put.
+function show(el,at=.3){const c=$('code');c.scrollTop+=el.getBoundingClientRect().top-c.getBoundingClientRect().top-c.clientHeight*at;el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}
 function step(d){
-  if(!marks.length)return;mi=(mi+d+marks.length)%marks.length;
-  const el=$('code').children[marks[mi]];el.scrollIntoView({block:'center'});
+  if(!marks.length)return;
+  if(mi<0){const top=$('code').getBoundingClientRect().top;mi=d>0?marks.findIndex(m=>m.getBoundingClientRect().top>top+40):-1;if(mi<0)mi=d>0?0:marks.length-1}
+  else mi=(mi+d+marks.length)%marks.length;
+  show(marks[mi]);count();
 }
+function openPath(x,line){
+  const f=P().files.find(g=>g.path===x);
+  if(f){single=null;shut.delete(x);if(line)full.add(x);code(true);
+    const el=line?$('code').querySelector(`[data-a="${CSS.escape(`${P().branch} ${x}:${f.status==='D'?'L':'R'}${line}`)}"]`):null;
+    if(el)show(el,.35);else{const cd=$('code').querySelector(`.fc[data-p="${CSS.escape(x)}"]`);if(cd){const c=$('code');c.scrollTop+=cd.getBoundingClientRect().top-c.getBoundingClientRect().top-12}}
+    mi=marks.findIndex(m=>m.closest('.fc')?.dataset.p===x)-1;count();
+  }else{single=x;code(false);if(line){const el=$('code').querySelector(`[data-a="${CSS.escape(`${P().branch} ${x}:R${line}`)}"]`);if(el)show(el,.35)}}
+}
+function rehl(){code(true)}
 
 const DEF=w=>new RegExp('(?:^|[^\\w$])(?:fn|struct|enum|trait|type|impl|mod|const|static|let|var|class|def|function|func|interface|macro_rules!|#define|union|package)\\s+(?:mut\\s+)?'+reEsc(w)+'(?![\\w$])');
 function refs(q,word){
@@ -265,50 +371,69 @@ function refs(q,word){
   ${[...uses].map(([x,hs])=>`<h4>${esc(x)}${ch.has(x)?' · changed':''}</h4>${hs.map(r).join('')}`).join('')}`;
   rehl();
 }
-// re-render the open file (for the highlighted name) without moving it
-function rehl(){if(!path)return;const c=$('code'),y=c.scrollTop,m=mi;openFile(path,-1);c.scrollTop=y;mi=m}
 
-function draft(){
-  const p=P(),t=ed(p,'title'),b=ed(p,'body'),st=p.status||'ready';
-  $('t').value=t;$('b').value=b;
-  $('badge').textContent={ready:'Ready',optional:'Optional',hold:'On hold'}[st]||st;$('badge').className='badge '+st;
-  $('pos').textContent=`PR ${S.pr+1} of ${DATA.prs.length} · ${p.branch}`;
-  link();
-  const co=p.commits.filter(c=>c.coauthors);
-  $('warn').hidden=!co.length;$('warn').textContent=co.length?`Co-authored-by in ${co.length} commit${co.length>1?'s':''}: ${co.map(c=>c.coauthors).join('; ')}`:'';
-  $('commits').innerHTML='<b>Commits</b>'+p.commits.map(c=>`<div><code>${esc(c.sha.slice(0,7))}</code><span>${esc(c.subject)} <span class="small">· ${esc(c.author)}</span></span></div>`).join('')+
-    (p.commits.some(c=>c.subject!==t)?'<p class="small">Editing the title here changes the PR, not the commit message.</p>':'');
+function render(){prList();draft();single=null;shut=new Set(Object.keys(viewed()));full=new Set();gaps=new Set();code(false)}
+
+// ---- comments: claude.ai's own composer and pins, anchored to diff lines
+let CA=null,THREADS=[],raf=0;
+function findAnchor(a){return document.querySelector(`[data-a="${CSS.escape(a)}"]`)}
+function place(){if(!CA)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const m={};
+  for(const t of THREADS){const el=findAnchor(t.anchor),box=el&&el.closest('.code,.pr');let pt=null;
+    if(el&&box&&el.offsetParent){const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
+      if(r.top>=b.top-2&&r.bottom<=b.bottom+2)pt=el.id==='desc'?{x:r.right+scrollX-16,y:r.top+scrollY+16}:{x:r.left+scrollX+Math.min(r.width-8,b.width-24),y:r.top+scrollY+r.height/2}}
+    m[t.id]=pt}
+  CA.placed(m)})}
+function compose(el){if(!CA)return;const a=el.dataset.a;
+  const label=el.id==='desc'?`${P().branch}: PR description`:a.slice(P().branch.length+1);
+  const detail=el.id==='desc'?'The PR description draft':(el.querySelector('span')?.textContent||'').slice(0,400);
+  CA.compose(a,el,{label:label.slice(0,120),detail}).catch(()=>{})}
+function reveal(a){
+  const sp=a.indexOf(' '),br=a.slice(0,sp),rest=a.slice(sp+1),i=DATA.prs.findIndex(p=>p.branch===br);if(i<0)return;
+  if(i!==S.pr){S.pr=i;save();render()}
+  if(rest==='description'){$('desc').scrollIntoView({block:'nearest'});place();return}
+  const m=/^(.*):([LR])(\d+)$/.exec(rest);if(!m)return;
+  single=null;shut.delete(m[1]);full.add(m[1]);code(true);const el=findAnchor(a);if(el)show(el,.35);
 }
-function link(){
-  const p=P(),a=$('send');
-  if(p.status==='hold'){a.classList.add('off');a.removeAttribute('href');$('sendnote').textContent='On hold: '+(p.notes[0]||'not for sending.');return}
-  const q=new URLSearchParams({expand:'1',title:$('t').value,body:$('b').value}).toString().replace(/\+/g,'%20');
-  const url=`https://github.com/${DATA.upstream}/compare/${encodeURIComponent(DATA.base)}...${owner}:${DATA.fork.split('/')[1]}:${encodeURIComponent(p.branch)}?${q}`;
-  a.classList.remove('off');a.href=url;
-  $('sendnote').textContent=`Opens GitHub's new-PR form for ${owner}:${p.branch} → ${DATA.upstream}:${DATA.base}, filled in from here. Nothing is sent until you click Create pull request there. Be signed in to GitHub as ${owner}: another account gets "must be a collaborator".`+(url.length>7500?' This description is too long for a link: use Copy and paste it in.':'');
-}
-function editSave(){const p=P();S.edits[p.branch]={title:$('t').value,body:$('b').value};save();link();tabs()}
+(async()=>{try{
+  const c=window.claude&&window.claude.use?await window.claude.use('comments'):null;
+  if(!c||!c.customAnchors)return;
+  CA=await c.customAnchors({mode:on=>document.body.classList.toggle('cmode',on),threads:l=>{THREADS=l||[];place()},reveal:id=>{const t=THREADS.find(x=>x.id===id);if(t)reveal(t.anchor)}});
+  document.body.classList.add('cm-on');$('dcom').hidden=false;
+  $('chint').textContent='Hover a line and press + to comment on it; Comment beside the description comments on the PR. Send to Claude from the comment, then ask Claude to check the comments.';
+  place();
+}catch(e){CA=null}})();
+$('desc').dataset.a='';const descAnchor=()=>{$('desc').dataset.a=P().branch+' description'};
 
-function render(){tabs();draft();if(S.path&&P().tree[S.path])openFile(S.path);else overview()}
-
-$('tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;S.pr=+b.dataset.i;S.path=null;$('refs').hidden=true;HIT=null;save();render()};
-$('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li){S.path=li.dataset.p;save();openFile(li.dataset.p)}};
-$('code').onclick=e=>{const tr=e.target.closest('tr[data-p]');if(tr){S.path=tr.dataset.p;save();openFile(tr.dataset.p)}};
-$('code').ondblclick=()=>{const w=String(getSelection()).trim();if(/^[A-Za-z_$][\w$]*$/.test(w))refs(w,true)};
+// ---- events
+$('prs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.pr=+b.dataset.i;$('refs').hidden=true;HIT=null;save();render();descAnchor()};
+$('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li)openPath(li.dataset.p)};
+$('code').onclick=e=>{const t=e.target,fc=t.closest('.fc'),x=fc&&fc.dataset.p;
+  if(t.closest('.cb')){compose(t.closest('.l'));return}
+  if(t.closest('.tg')){shut.has(x)?shut.delete(x):shut.add(x);code(true);return}
+  if(t.closest('.xa')){full.has(x)?full.delete(x):full.add(x);code(true);return}
+  if(t.closest('.fp')&&!single){single=x;code(false);return}
+  const g=t.closest('.gap');if(g){gaps.add(g.dataset.g);code(true);return}
+  if(document.body.classList.contains('cmode')){const l=t.closest('.l');if(l)compose(l)}};
+$('code').onchange=e=>{const cb=e.target.closest('.vw input');if(!cb)return;const x=cb.closest('.fc').dataset.p,vd=viewed();
+  if(cb.checked){vd[x]=true;shut.add(x)}else{delete vd[x];shut.delete(x)}save();code(true)};
+$('code').ondblclick=e=>{if(e.target.closest('.fh,.gap'))return;const w=String(getSelection()).trim();if(/^[A-Za-z_$][\w$]*$/.test(w))refs(w,true)};
+$('code').onscroll=place;$('pr').onscroll=place;window.addEventListener('resize',place);
 const closeRefs=()=>{$('refs').hidden=true;HIT=null;rehl()};
 $('refs').onclick=e=>{if(e.target.id==='rx'){closeRefs();return}
-  const r=e.target.closest('.r');if(r){S.path=r.dataset.p;save();openFile(r.dataset.p,+r.dataset.l)}};
-$('home').onclick=()=>{S.path=null;save();overview()};
+  const r=e.target.closest('.r');if(r)openPath(r.dataset.p,+r.dataset.l)};
+$('home').onclick=()=>{single=null;code(false)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('mChanged').onclick=()=>{S.mode='changed';save();fileList()};$('mAll').onclick=()=>{S.mode='all';save();fileList()};
 $('ff').oninput=fileList;
-$('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim()){const v=e.target.value.trim();refs(v,false)}};
+$('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())refs(e.target.value.trim(),false)};
 $('t').oninput=editSave;$('b').oninput=editSave;
-$('reset').onclick=()=>{delete S.edits[P().branch];save();draft();tabs()};
+$('vWrite').onclick=()=>{view(false);save();$('b').focus()};$('vPrev').onclick=()=>{view(true);save()};
+$('dcom').onclick=()=>compose($('desc'));
+$('reset').onclick=()=>{delete S.edits[P().branch];save();draft();prList()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('b').value);$('copy').textContent='Copied'}catch(e){$('b').select();$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy description',1800)};
 document.onkeydown=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(e.key==='/'){e.preventDefault();$('q').focus()}else if(e.key==='n')step(1);else if(e.key==='p')step(-1);else if(e.key==='Escape')closeRefs()};
-sub();render();
+sub();render();descAnchor();
 }
 </script>
 </body>

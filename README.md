@@ -3,7 +3,9 @@
 A [Claude Code](https://claude.com/claude-code) skill for contributing to other people's projects. Claude prepares the
 pull requests; you review them on one page and send them yourself.
 
-![The review page: PR tabs, file list, code with the change marked, references, and the editable draft](docs/screenshot.png)
+![The review page for a real PR to omacom/omarchy: the PR and its description on the left, the changed files in the middle, every diff stacked on the right](docs/screenshot.png)
+
+![The same page in dark mode, with the description previewed as GitHub will show it](docs/screenshot-dark.png)
 
 What it does:
 
@@ -12,12 +14,15 @@ What it does:
 - **One branch per change in your fork,** branched from upstream, built and tested on its own, with commits authored by
   you.
 - **Drafts that match the project,** with a testing line that says what was actually tested, where, and by whom.
-- **A review page** in one self-contained HTML file:
-  - a tab per PR, in the order to send them
-  - the whole tree of each branch, with changes marked inside the full file
-  - double-click any name to see its definitions and every use
-  - code search
-  - an editable title and description
+- **A review page** in one self-contained HTML file, laid out like GitHub's PR page:
+  - the PR on the left: the PRs in the order to send them, an editable title, and the description with
+    Write / Preview tabs
+  - the changed files (or the whole tree) in the middle
+  - every diff stacked on the right, with collapsible files, a Viewed checkbox and expandable context
+  - ↑ / ↓ step through every change without the page jumping around
+  - double-click any name to see its definitions and every use, and search the code
+  - comment on any line or on the PR, and Claude reads the comments and makes the changes (when the
+    page is published as a claude.ai artifact)
 - **A send button** that opens GitHub's own new-PR form, filled in. Nothing is sent until you click
   *Create pull request*. Claude never opens the PR for you.
 

@@ -109,16 +109,28 @@ It prints a warning for commits with `Co-authored-by` trailers; fix those or con
 
 What the user gets on the page:
 
-- One tab per PR in send order, a file list (changed files, or the whole tree), and the code with each
-  change marked inside the full file. Removed lines are shown in place. `n`/`p` step through changes.
+- Three columns, styled like GitHub. **Left, the PR:** the PRs in send order, an editable title, the
+  description with Write / Preview tabs (kept in their browser), Copy, Reset, **Open PR form on GitHub**
+  (opens `github.com/<upstream>/compare/<base>...<owner>:<repo>:<branch>` filled in), notes and commits.
+  **Middle, the files:** changed files, or the whole tree. **Right, the code:** every changed file's diff
+  stacked as on GitHub's Files changed tab, with old and new line numbers, collapsible files, a Viewed
+  checkbox, Expand all, and "Expand N unchanged lines" rows.
+- ↑ / ↓ (or `n` / `p`) step through every change across all files. Only the code pane scrolls, so the
+  buttons stay where they are. Clicking a file scrolls to its diff; an unchanged file opens on its own.
 - Double-clicking any name lists its definitions and every use across the branch; `/` searches the code.
-- The draft panel: editable title and description (kept in their browser), Copy, Reset, and
-  **Open PR form on GitHub**, which opens `github.com/<upstream>/compare/<base>...<owner>:<repo>:<branch>`
-  with the title and description filled in.
+- Comments, when published as an artifact: hovering a line shows a `+` that opens claude.ai's comment
+  composer on that line, anchored as `<branch> <path>:R<line>` (`L<line>` for a removed line), and
+  **Comment** beside the description comments on the PR as a whole (`<branch> description`).
 
 Publish the page as a private artifact if you have a tool for that (it's one self-contained HTML
-file). Otherwise open it locally (`xdg-open` / `open`). Look at it once before handing it over:
-open a changed file and check the marked lines match the diff.
+file), and declare the `comments` capability with `{"customAnchors": true}` so line comments work
+(declare before republishing an existing artifact, after publishing a new one). Otherwise open it
+locally (`xdg-open` / `open`); everything but comments works offline. Look at it once before handing
+it over: open a changed file and check the marked lines match the diff.
+
+When the user says they've commented, read the threads (`read_comments`), make the changes on the
+branch, rebuild and republish, and reply in each thread with what changed. A local session isn't woken
+by a comment sent to Claude, so tell the user to ask you to check.
 
 ## 5. Hand over
 
