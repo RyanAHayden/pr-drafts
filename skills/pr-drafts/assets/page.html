@@ -93,17 +93,17 @@ textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,mono
 .l.a>span::before,.l.d>span::before{position:absolute;left:8px}
 .l.a>span::before{content:"+"}.l.d>span::before{content:"-"}
 .cb{display:none;position:absolute;left:calc(8.4em - 10px);top:0;z-index:2;width:20px;height:20px;border:0;border-radius:6px;background:var(--coi);color:#fff;font:600 14px/20px -apple-system,sans-serif;cursor:pointer;padding:0}
-.cm-on .l:hover .cb,.cm-on .cb:focus-visible{display:block}
+.chat-on .l:hover .cb,.chat-on .cb:focus-visible{display:block}
 .gc,.fchat,#pchat{display:none}
-.cm-on .fchat,.cm-on #pchat{display:inline-flex}
-.cm-on .gc{display:inline-flex;align-items:center;justify-content:center;position:sticky;right:6px;margin-left:auto;align-self:center;width:24px;height:20px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--mute);cursor:pointer;padding:0;z-index:2}
-.cm-on .gc:hover,.cm-on .gc:focus-visible{opacity:1;color:var(--coi);border-color:var(--coi)}
+.chat-on .fchat,.chat-on #pchat,.chat-on #chatbtn{display:inline-flex}
+#chatbtn{display:none;margin-left:auto}
+.chat-on .gc{display:inline-flex;align-items:center;justify-content:center;position:sticky;right:6px;margin-left:auto;align-self:center;width:24px;height:20px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--mute);cursor:pointer;padding:0;z-index:2}
+.chat-on .gc:hover,.chat-on .gc:focus-visible{opacity:1;color:var(--coi);border-color:var(--coi)}
 .gc svg,.fchat svg,#pchat svg{width:14px;height:14px;fill:currentColor}
 .fchat svg,#pchat svg{margin-right:6px}
 .l.fr em{box-shadow:inset 3px 0 0 var(--coi)}
 .files .fd{width:8px;height:8px;border-radius:99px;background:var(--coi);flex:none}
 .fresh{border:1px solid var(--coi);background:var(--sel);border-radius:6px;padding:8px 12px;font-size:13px;margin:0}
-.cmode .l{cursor:cell}
 .gap{display:flex;background:var(--gap);color:var(--mute);cursor:pointer;min-height:28px;align-items:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .gap:hover{color:var(--coi)}.gap b{width:8.4em;text-align:center;font-weight:400;flex:none}
 .l.flash{animation:fl 1.2s}
@@ -131,14 +131,32 @@ h3{font-size:14px;font-weight:600;margin:0 0 6px}
 label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
 .cm{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 .cm div{display:flex;gap:8px;margin-top:4px}.cm code{color:var(--coi);flex:none;background:none;padding:0}
+.app.chatting{grid-template-columns:minmax(280px,340px) 220px minmax(0,1fr) minmax(300px,380px)}
+.chat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
+.chat>header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--zone);min-height:49px}
+.chat>header b{flex:1}
+.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:92%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;align-self:flex-start;background:var(--zone)}
+.msg.me{align-self:flex-end;background:var(--sel);border-color:light-dark(#54aeff66,#4493f866)}
+.msg .md{padding:0;font-size:14px}.msg .md p{margin:.3em 0}.msg .md>:last-child{margin-bottom:0}
+.msg .small{display:block;text-align:right;margin-top:2px}
+.ab{display:inline-block;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:0 8px;font:12px/20px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--coi);cursor:pointer;margin-bottom:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.typing{color:var(--mute);font-size:13px;display:flex;gap:8px;align-items:center}
+.dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:99px;background:currentColor;animation:dt 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes dt{0%,60%,100%{opacity:.25}30%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.dots i{animation:none}}
+.cform{border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.cform textarea{min-height:72px;max-height:200px;border:1px solid var(--line);border-radius:6px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;resize:vertical}
+.about{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}.about span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:1200px){.app{grid-template-columns:320px 210px minmax(0,1fr)}}
-@media(max-width:900px){body{display:block;height:auto}html{height:auto}.app{display:flex;flex-direction:column}.pr,.side{border-right:0;border-bottom:1px solid var(--line)}.side{max-height:40vh}.code{max-height:85vh}.bar{flex-wrap:wrap}.bar input{max-width:none;flex:1 1 100%}input[type=search],input[type=text],textarea{font-size:16px}}
+@media(max-width:900px){body{display:block;height:auto}html{height:auto}.app,.app.chatting{display:flex;flex-direction:column}.chat{order:-1;max-height:70vh;border-left:0;border-bottom:1px solid var(--line)}.pr,.side{border-right:0;border-bottom:1px solid var(--line)}.side{max-height:40vh}.code{max-height:85vh}.bar{flex-wrap:wrap}.bar input{max-width:none;flex:1 1 100%}input[type=search],input[type=text],textarea{font-size:16px}}
 </style>
 </head>
 <body>
 <header class="top">
   <h1 id="ttl">__TITLE__</h1>
   <p class="sub" id="sub"></p>
+  <button class="btn" id="chatbtn" aria-pressed="false"></button>
 </header>
 <main class="app">
   <section class="pr" id="pr" aria-label="Pull request">
@@ -181,6 +199,15 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
     <div class="code" id="code" tabindex="0"></div>
     <section class="refs" id="refs" hidden aria-live="polite"></section>
   </section>
+  <aside class="chat" id="chat" hidden aria-label="Chat with Claude">
+    <header><b>Chat with Claude</b><span class="small" id="cst"></span><button class="btn sq" id="cx" aria-label="Close chat">✕</button></header>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <form class="cform" id="cf">
+      <div class="about" id="about" hidden><span id="aboutt"></span><button type="button" class="btn sm" id="abx" aria-label="Clear what this is about">✕</button></div>
+      <textarea id="ci" placeholder="Ask about the PR, or ask for a change ('this is too complex')" aria-label="Message to Claude"></textarea>
+      <div class="row" style="align-items:center"><span class="small" style="flex:1">Enter sends, Shift+Enter for a new line</span><button class="btn pri" id="csend">Send</button></div>
+    </form>
+  </aside>
 </main>
 <script>
 const DATA=/*__DATA__*/null;
@@ -396,22 +423,20 @@ function refs(q,word){
 
 function render(){prList();draft();single=null;shut=new Set(Object.keys(viewed()));full=new Set();gaps=new Set();code(false)}
 
-// ---- comments: claude.ai's own composer and pins, anchored to diff lines
-let CA=null,THREADS=[],pend=0;
+// ---- chat buttons point the next chat message at code; claude.ai's comment pins are kept off the code
+let CA=null,THREADS=[],pend=0,DB=null,CM=null,unsub=null,MSGS=[],STATUS=null,SEL=null,THREAD=null;
 function findAnchor(a){return document.querySelector(`[data-a="${CSS.escape(a)}"]`)}
-function place(){if(!CA||pend)return;pend=setTimeout(()=>{pend=0;const m={};
-  for(const t of THREADS){const el=findAnchor(t.anchor),box=el&&el.closest('.code,.pr');let pt=null;
-    if(el&&box&&el.offsetParent){const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
-      if(r.top>=b.top-2&&r.bottom<=b.bottom+2)pt=el.tagName==='BUTTON'?{x:r.left+scrollX+r.width/2,y:r.top+scrollY+r.height/2}:{x:r.left+scrollX+Math.min(r.width-8,b.width-24),y:r.top+scrollY+r.height/2}}
-    m[t.id]=pt}
-  CA.placed(m)},16)}
-function compose(el){if(!CA)return;const a=el.dataset.a,p=P();
+// The page's own threads carry chat pings, read in the pane: no pins on the code for them.
+function place(){if(!CA||pend)return;pend=setTimeout(()=>{pend=0;CA.placed(Object.fromEntries(THREADS.map(t=>[t.id,null])))},16)}
+// What a chat button points at, attached to the next message.
+function ask(el){const a=el.dataset.a,p=P();
   const label=el.dataset.l||a.slice(p.branch.length+1);
   let detail=ABOUT.get(a);
-  if(!detail&&el.classList.contains('fchat')){const f=p.files.find(g=>p.branch+' '+g.path===a);detail=f?`File ${f.path} (${f.status}, +${f.add} −${f.del}) in PR "${ed(p,'title')}"`:''}
+  if(!detail&&el.classList.contains('fchat')){const f=p.files.find(g=>p.branch+' '+g.path===a);detail=f?`File ${f.path} (${f.status}, +${f.add} −${f.del})`:''}
   if(!detail&&el.id==='pchat')detail=`PR "${ed(p,'title')}" on ${p.branch}, ${p.files.length} files`;
   if(!detail)detail=(el.querySelector('span')?.textContent||'').slice(0,400);
-  CA.compose(a,el,{label:label.slice(0,120),detail:detail.slice(0,480)}).catch(()=>{})}
+  SEL={a,label:label.slice(0,160),detail:(detail||'').slice(0,2000)};showAbout();chatOpen(true)}
+function showAbout(){$('about').hidden=!SEL;$('aboutt').textContent=SEL?'About '+SEL.label:''}
 function reveal(a){
   const sp=a.indexOf(' '),br=a.slice(0,sp),rest=a.slice(sp+1),i=DATA.prs.findIndex(p=>p.branch===br);if(i<0)return;
   if(i!==S.pr){S.pr=i;save();render()}
@@ -420,27 +445,62 @@ function reveal(a){
   single=null;shut.delete(m[1]);if(m[2])full.add(m[1]);code(true);
   const el=findAnchor(a)||$('code').querySelector(`.fc[data-p="${CSS.escape(m[1])}"]`);if(el){if(el.classList.contains('fc')){const c=$('code');c.scrollTop+=el.getBoundingClientRect().top-c.getBoundingClientRect().top-12}else show(el.closest('.l')||el,.35)}place()
 }
+// ---- chat: messages live in the artifact's db; sending also pings Claude through one comment thread
+function chatOpen(on){S.chat=on;save();$('chat').hidden=!on;document.querySelector('.app').classList.toggle('chatting',on);$('chatbtn').setAttribute('aria-pressed',on);if(on)$('ci').focus()}
+const stateText=m=>({sent:'Sent',working:'Claude is on it',done:'Answered',failed:'Not delivered to Claude ('+(m.err||'error')+'). Try again, or ask in the Claude chat.'})[m.state]||'';
+function renderMsgs(){
+  const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+  let h=MSGS.map(m=>`<div class="msg ${m.role==='claude'?'cl':'me'}">${m.about&&m.about.label?`<button class="ab" data-a="${esc(m.about.a||'')}" title="Show in the code">${esc(m.about.label)}</button>`:''}<div class="md">${mdDoc(String(m.text||''))}</div>${m.role!=='claude'?`<span class="small">${esc(stateText(m))}</span>`:''}</div>`).join('');
+  if(!MSGS.length)h='<p class="small">Ask a question or ask for a change. Claude works on the branch, rebuilds this page and answers here. Chat on a file, the bubble on a change or + on a line points the next message at that code.</p>';
+  if(MSGS.some(m=>m.role!=='claude'&&(m.state==='sent'||m.state==='working')))h+=`<div class="typing"><span class="dots"><i></i><i></i><i></i></span><span>${esc(STATUS&&STATUS.state==='working'&&STATUS.note||'Waiting for Claude…')}</span></div>`;
+  box.innerHTML=h;if(atEnd)box.scrollTop=box.scrollHeight;
+}
+function subChat(){
+  if(!DB)return;if(unsub)unsub();MSGS=[];renderMsgs();
+  const t=setTimeout(()=>{$('cst').textContent="Can't reach the chat yet"},10000);
+  unsub=DB.collection('chat').where('pr','==',P().branch).orderBy('at').limit(300).onSnapshot(sn=>{
+    if(!sn.metadata.fromCache){clearTimeout(t);$('cst').textContent=''}
+    MSGS=sn.docs.map(d=>Object.assign({id:d.id},d.data()));renderMsgs()},
+    e=>{clearTimeout(t);$('cst').textContent='Chat unavailable ('+e.code+')'});
+}
+async function ping(id,doc){
+  const can=await CM.canSendToClaude();if(can!=='available')throw {code:can};
+  const text=`Chat message chat/${id} on ${doc.pr}${doc.about?' about '+doc.about.a:''}:\n${doc.text}`.slice(0,3900);
+  let r=null;
+  if(THREAD)try{r=await CM.sendToClaude({threadId:THREAD,text})}catch(e){if(e.code!=='reply_limit'&&e.code!=='not_found')throw e}
+  if(!r){r=await CM.sendToClaude({anchor:await CM.anchorFor($('chat')),text});THREAD=r.threadId;DB.doc('status/thread').set({id:THREAD}).catch(()=>{})}
+}
+async function send(){
+  const text=$('ci').value.trim();if(!text||!DB)return;
+  const p=P(),doc={pr:p.branch,role:'you',text:text.slice(0,8000),about:SEL,at:Date.now(),state:'sent'};
+  $('csend').classList.add('off');let ref;
+  try{ref=await DB.collection('chat').add(doc)}catch(e){$('cst').textContent=e.code==='quota_exceeded'?'The chat is full':'Not sent ('+e.code+')';$('csend').classList.remove('off');return}
+  $('ci').value='';SEL=null;showAbout();$('csend').classList.remove('off');
+  try{await ping(ref.id,doc)}catch(e){ref.update({state:'failed',err:e.code||'error'}).catch(()=>{})}
+}
 (async()=>{try{
-  const c=window.claude&&window.claude.use?await window.claude.use('comments'):null;
-  if(!c||!c.customAnchors)return;
-  CA=await c.customAnchors({mode:on=>document.body.classList.toggle('cmode',on),threads:l=>{THREADS=l||[];place()},reveal:id=>{const t=THREADS.find(x=>x.id===id);if(t)reveal(t.anchor)}});
-  document.body.classList.add('cm-on');
-  $('chint').textContent='Chat with Claude about the PR, a file (Chat on its header) or one change (the bubble at the right of each changed block); + on a line comments on that line. Send to Claude from the popup; Claude changes the branch, republishes and replies there.';
-  place();
-}catch(e){CA=null}})();
-const descAnchor=()=>{};
+  if(!window.claude||!window.claude.use)return;
+  const [c,d]=await Promise.all([window.claude.use('comments'),window.claude.use('db')]);
+  if(!c||!d||!c.customAnchors)return;CM=c;DB=d;
+  CA=await c.customAnchors({mode:()=>{},threads:l=>{THREADS=l||[];place()},reveal:()=>{}});
+  const th=await DB.doc('status/thread').get().catch(()=>null);if(th&&th.exists)THREAD=th.data().id||null;
+  DB.doc('status/claude').onSnapshot(sn=>{STATUS=sn.exists?sn.data():null;renderMsgs()},()=>{});
+  document.body.classList.add('chat-on');$('chatbtn').innerHTML=BUBBLE+'Chat with Claude';
+  $('chint').textContent='Chat with Claude in the pane on the right. Chat on the PR, a file, the bubble on a change or + on a line points your next message at that code.';
+  subChat();chatOpen(S.chat!==false);
+}catch(e){DB=null;CA=null}})();
+
 
 // ---- events
-$('prs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.pr=+b.dataset.i;$('refs').hidden=true;HIT=null;save();render();descAnchor()};
+$('prs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.pr=+b.dataset.i;$('refs').hidden=true;HIT=null;save();render();subChat()};
 $('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li)openPath(li.dataset.p)};
 $('code').onclick=e=>{const t=e.target,fc=t.closest('.fc'),x=fc&&fc.dataset.p;
-  if(t.closest('.cb')){compose(t.closest('.l'));return}
-  const ch=t.closest('.gc,.fchat');if(ch){compose(ch);return}
+  if(t.closest('.cb')){ask(t.closest('.l'));return}
+  const ch=t.closest('.gc,.fchat');if(ch){ask(ch);return}
   if(t.closest('.tg')){shut.has(x)?shut.delete(x):shut.add(x);code(true);return}
   if(t.closest('.xa')){full.has(x)?full.delete(x):full.add(x);code(true);return}
   if(t.closest('.fp')&&!single){single=x;code(false);return}
-  const g=t.closest('.gap');if(g){gaps.add(g.dataset.g);code(true);return}
-  if(document.body.classList.contains('cmode')){const l=t.closest('.l');if(l)compose(l)}};
+  const g=t.closest('.gap');if(g){gaps.add(g.dataset.g);code(true);return}};
 $('code').onchange=e=>{const cb=e.target.closest('.vw input');if(!cb)return;const x=cb.closest('.fc').dataset.p,vd=viewed();
   if(cb.checked){vd[x]=true;shut.add(x)}else{delete vd[x];shut.delete(x)}save();code(true)};
 $('code').ondblclick=e=>{if(e.target.closest('.fh,.gap'))return;const w=String(getSelection()).trim();if(/^[A-Za-z_$][\w$]*$/.test(w))refs(w,true)};
@@ -455,12 +515,17 @@ $('ff').oninput=fileList;
 $('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())refs(e.target.value.trim(),false)};
 $('t').oninput=editSave;$('b').oninput=editSave;
 $('vWrite').onclick=()=>{view(false);save();$('b').focus()};$('vPrev').onclick=()=>{view(true);save()};
-$('pchat').onclick=()=>compose($('pchat'));
+$('pchat').onclick=()=>ask($('pchat'));
+$('chatbtn').onclick=()=>chatOpen($('chat').hidden);$('cx').onclick=()=>chatOpen(false);
+$('abx').onclick=()=>{SEL=null;showAbout()};
+$('cf').onsubmit=e=>{e.preventDefault();send()};
+$('ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+$('msgs').onclick=e=>{const b=e.target.closest('.ab');if(b&&b.dataset.a)reveal(b.dataset.a)};
 $('reset').onclick=()=>{delete S.edits[P().branch];save();draft();prList()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('b').value);$('copy').textContent='Copied'}catch(e){$('b').select();$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy description',1800)};
 document.onkeydown=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(e.key==='/'){e.preventDefault();$('q').focus()}else if(e.key==='n')step(1);else if(e.key==='p')step(-1);else if(e.key==='Escape')closeRefs()};
-sub();render();descAnchor();
+sub();render();
 }
 </script>
 </body>

@@ -118,28 +118,43 @@ What the user gets on the page:
 - ↑ / ↓ (or `n` / `p`) step through every change across all files. Only the code pane scrolls, so the
   buttons stay where they are. Clicking a file scrolls to its diff; an unchanged file opens on its own.
 - Double-clicking any name lists its definitions and every use across the branch; `/` searches the code.
-- Chat with Claude, when published as an artifact. Each button opens claude.ai's comment popup, whose
-  Send to Claude reaches you; replies show in the same popup, and replying there continues the chat.
-  Anchors (the thread's location, as you read it) name what it is about:
+- A **Chat with Claude** pane on the right, when published as an artifact. Messages live in the
+  artifact's database, so the pane shows the whole conversation, a typing indicator with what you are
+  doing, and your answers. Buttons point the next message at code ("About ..."):
   - **Chat about this PR** in the PR column: `<branch> PR`
   - **Chat** on a file header: `<branch> <path>`
   - the bubble at the right of each changed block: `<branch> <path>:R<first>-<last>` (`L…` for removed
-    lines), with the block's code in the thread's detail
+    lines), with the block's code
   - `+` on hovering a line: `<branch> <path>:R<line>`
 - Lines changed since the previous build of the same page get a blue bar, with a count in the PR
   column: the builder compares each branch's head with the one in the file it overwrites. So rebuild
   to the same output path after acting on a comment, and the reviewer sees what moved.
 
 Publish the page as a private artifact if you have a tool for that (it's one self-contained HTML
-file), and declare the `comments` capability with `{"customAnchors": true}` so line comments work
-(declare before republishing an existing artifact, after publishing a new one). Otherwise open it
+file), and declare `{"comments": {"customAnchors": true}, "db": {}}` so the chat works (declare
+before republishing an existing artifact, after publishing a new one). Otherwise open it
 locally (`xdg-open` / `open`); everything but comments works offline. Look at it once before handing
 it over: open a changed file and check the marked lines match the diff.
 
-A comment the user sends to Claude reaches the session that published the page, anchored to its line
-(`read_comments` with the thread id). Make the change on the branch, re-run its tests, rebuild and
-republish, then reply in the thread with what changed (`reply_comment`). Resolve it once the change is
-in; leave it open while the user is still discussing it.
+### Answering the chat
+
+Sending a message stores it as `chat/<id>` (`{pr, role: "you", text, about: {a, label, detail}, at,
+state: "sent"}`) and pings the session that published the page through one comment thread, whose text
+reads `Chat message chat/<id> on <branch> about <anchor>:` and the message. For each ping:
+
+1. `read_comments` on the thread, then `db_get` `chat/<id>` for the message and its version.
+2. Show you're on it: `db_write` the message's `state` to `working`, and set `status/claude` to
+   `{state: "working", note: "Reading bin/foo.rs…"}`. Update the note as you go ("Running tests…").
+3. Answer a question from the code. For a change: edit the branch, re-run its tests, update the draft
+   if it no longer matches, push the fork, rebuild to the same output path (so the changed lines get
+   their blue bar) and republish.
+4. Write the answer as a new `chat/<id>` document, `{pr, role: "claude", text, at}` with `at` later
+   than the message's (Markdown renders). Say what changed, what was run, and what's left.
+5. Set the message's `state` to `done` and `status/claude` to `{state: "idle"}`.
+6. Reply in the comment thread with one line ("Answered in the chat pane.") and resolve it, so the
+   next message starts clean.
+
+Every `db_write` to an existing document needs its current `ifVersion` from your last read or write.
 
 ## 5. Hand over
 
