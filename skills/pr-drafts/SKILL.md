@@ -118,6 +118,9 @@ What the user gets on the page:
 - ↑ / ↓ (or `n` / `p`) step through every change across all files. Only the code pane scrolls, so the
   buttons stay where they are. Clicking a file scrolls to its diff; an unchanged file opens on its own.
 - Double-clicking any name lists its definitions and every use across the branch; `/` searches the code.
+- Narrower windows: below 1400px the chat is a drawer over the code; below 900px (phones) one panel shows
+  at a time under a PR · Files · Code · Chat tab bar, a dot on Chat marks an unread answer, and on touch
+  screens tapping a line number points the next message at that line.
 - A **Chat with Claude** pane on the right, when published as an artifact. Messages live in the
   artifact's database, so the pane shows the whole conversation, a typing indicator with what you are
   doing, and your answers. Buttons point the next message at code ("About ..."):

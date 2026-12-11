@@ -131,7 +131,9 @@ h3{font-size:14px;font-weight:600;margin:0 0 6px}
 label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
 .cm{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 .cm div{display:flex;gap:8px;margin-top:4px}.cm code{color:var(--coi);flex:none;background:none;padding:0}
-.app.chatting{grid-template-columns:minmax(280px,340px) 220px minmax(0,1fr) minmax(300px,380px)}
+.app.chatting{grid-template-columns:minmax(280px,340px) 220px minmax(0,1fr) minmax(320px,380px)}
+.mtabs{display:none}
+.new::after{content:"";width:8px;height:8px;border-radius:99px;background:var(--coi);margin-left:6px;flex:none}
 .chat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
 .chat>header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--zone);min-height:49px}
 .chat>header b{flex:1}
@@ -148,8 +150,31 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
 .cform{border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 .cform textarea{min-height:72px;max-height:200px;border:1px solid var(--line);border-radius:6px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;resize:vertical}
 .about{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}.about span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media(max-width:1200px){.app{grid-template-columns:320px 210px minmax(0,1fr)}}
-@media(max-width:900px){body{display:block;height:auto}html{height:auto}.app,.app.chatting{display:flex;flex-direction:column}.chat{order:-1;max-height:70vh;border-left:0;border-bottom:1px solid var(--line)}.pr,.side{border-right:0;border-bottom:1px solid var(--line)}.side{max-height:40vh}.code{max-height:85vh}.bar{flex-wrap:wrap}.bar input{max-width:none;flex:1 1 100%}input[type=search],input[type=text],textarea{font-size:16px}}
+/* Medium: three columns, the chat a drawer over the code */
+@media(max-width:1400px) and (min-width:901px){
+  .app.chatting{grid-template-columns:minmax(260px,320px) 210px minmax(0,1fr)}
+  .chat{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);z-index:30;box-shadow:-8px 0 24px rgba(0,0,0,.25)}
+}
+@media(max-width:1100px) and (min-width:901px){.app,.app.chatting{grid-template-columns:260px 180px minmax(0,1fr)}.bar input{max-width:150px}}
+/* Small: one panel at a time, chosen from a tab bar */
+@media(max-width:900px){
+  .top{padding:6px 12px;gap:2px 8px}.top h1{font-size:15px}.top .sub{font-size:12px;flex-basis:100%;order:3}
+  #chatbtn{display:none!important}
+  .mtabs{display:flex;flex:none;border-bottom:1px solid var(--line);background:var(--zone);overflow-x:auto}
+  .mtabs button{flex:1;border:0;border-bottom:2px solid transparent;background:none;padding:10px 8px;min-height:44px;cursor:pointer;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+  .mtabs button[aria-selected=true]{border-bottom-color:#fd8c73;font-weight:600}
+  .mtabs #mchat{display:none}.chat-on .mtabs #mchat{display:flex}
+  .app,.app.chatting{display:block;flex:1;min-height:0}
+  .pr,.side,.view,.chat{display:none!important;height:100%;border:0}
+  body[data-v=pr] .pr,body[data-v=side] .side{display:block!important}
+  body[data-v=pr] .pr{display:flex!important}
+  body[data-v=view] .view,body[data-v=chat] .chat{display:flex!important}
+  .chat{position:static;width:auto;box-shadow:none}
+  .bar{flex-wrap:wrap;padding:6px 8px}.bar input{max-width:none;flex:1 1 100%}
+  .code{padding:8px}.fh{top:-8px;flex-wrap:wrap;row-gap:4px}.fh .fp{flex:1 1 calc(100% - 64px);order:-1}.fh .tg{order:-2}
+  input[type=search],input[type=text],textarea,.cform textarea{font-size:16px}
+}
+@media(hover:none){.btn{min-height:40px}.btn.sm{height:36px}.gc{width:32px!important;height:28px!important}.l em{cursor:pointer}}
 </style>
 </head>
 <body>
@@ -158,6 +183,7 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
   <p class="sub" id="sub"></p>
   <button class="btn" id="chatbtn" aria-pressed="false"></button>
 </header>
+<nav class="mtabs" id="mtabs" role="tablist" aria-label="Sections"><button data-v="pr" role="tab">PR</button><button data-v="side" role="tab" id="mfiles">Files</button><button data-v="view" role="tab">Code</button><button data-v="chat" role="tab" id="mchat">Chat</button></nav>
 <main class="app">
   <section class="pr" id="pr" aria-label="Pull request">
     <nav class="prs" id="prs" aria-label="Pull requests in send order"></nav>
@@ -205,7 +231,7 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
     <form class="cform" id="cf">
       <div class="about" id="about" hidden><span id="aboutt"></span><button type="button" class="btn sm" id="abx" aria-label="Clear what this is about">✕</button></div>
       <textarea id="ci" placeholder="Ask about the PR, or ask for a change ('this is too complex')" aria-label="Message to Claude"></textarea>
-      <div class="row" style="align-items:center"><span class="small" style="flex:1">Enter sends, Shift+Enter for a new line</span><button class="btn pri" id="csend">Send</button></div>
+      <div class="row" style="align-items:center"><span class="small" style="flex:1" id="chint2">Enter sends, Shift+Enter for a new line</span><button class="btn pri" id="csend">Send</button></div>
     </form>
   </aside>
 </main>
@@ -223,6 +249,11 @@ const P=()=>DATA.prs[S.pr];
 const ed=(p,k)=>(S.edits[p.branch]||{})[k]??p[k];
 const owner=DATA.fork.split('/')[0];
 const CTX=3;
+const small=matchMedia('(max-width:900px)');
+// On a small screen one panel shows at a time; elsewhere this only opens the chat.
+function go(v){if(v==='chat'&&$('chat').hidden)chatOpen(true);if(!small.matches)return;S.v=v;save();document.body.dataset.v=v;
+  for(const b of $('mtabs').children)b.setAttribute('aria-selected',b.dataset.v===v);
+  if(v==='chat'){$('mchat').classList.remove('new');SEEN=MSGS.length}place()}
 const BUBBLE='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.75C1 1.78 1.78 1 2.75 1h10.5c.97 0 1.75.78 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.57 2.57A1.46 1.46 0 0 1 4 13.54V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>';
 // what each chat anchor is about, for Claude: the code of a change group, a file's summary
 const ABOUT=new Map();
@@ -424,7 +455,7 @@ function refs(q,word){
 function render(){prList();draft();single=null;shut=new Set(Object.keys(viewed()));full=new Set();gaps=new Set();code(false)}
 
 // ---- chat buttons point the next chat message at code; claude.ai's comment pins are kept off the code
-let CA=null,THREADS=[],pend=0,DB=null,CM=null,unsub=null,MSGS=[],STATUS=null,SEL=null,THREAD=null;
+let CA=null,THREADS=[],pend=0,DB=null,CM=null,unsub=null,MSGS=[],STATUS=null,SEL=null,THREAD=null,SEEN=-1;
 function findAnchor(a){return document.querySelector(`[data-a="${CSS.escape(a)}"]`)}
 // The page's own threads carry chat pings, read in the pane: no pins on the code for them.
 function place(){if(!CA||pend)return;pend=setTimeout(()=>{pend=0;CA.placed(Object.fromEntries(THREADS.map(t=>[t.id,null])))},16)}
@@ -446,7 +477,9 @@ function reveal(a){
   const el=findAnchor(a)||$('code').querySelector(`.fc[data-p="${CSS.escape(m[1])}"]`);if(el){if(el.classList.contains('fc')){const c=$('code');c.scrollTop+=el.getBoundingClientRect().top-c.getBoundingClientRect().top-12}else show(el.closest('.l')||el,.35)}place()
 }
 // ---- chat: messages live in the artifact's db; sending also pings Claude through one comment thread
-function chatOpen(on){S.chat=on;save();$('chat').hidden=!on;document.querySelector('.app').classList.toggle('chatting',on);$('chatbtn').setAttribute('aria-pressed',on);if(on)$('ci').focus()}
+function chatOpen(on){S.chat=on;save();$('chat').hidden=!on;document.querySelector('.app').classList.toggle('chatting',on);$('chatbtn').setAttribute('aria-pressed',on);
+  if(on){$('chatbtn').classList.remove('new');SEEN=MSGS.length;if(small.matches&&document.body.dataset.v!=='chat')go('chat');if(!small.matches||document.body.dataset.v==='chat')$('ci').focus()}}
+const chatShown=()=>small.matches?document.body.dataset.v==='chat':!$('chat').hidden;
 const stateText=m=>({sent:'Sent',working:'Claude is on it',done:'Answered',failed:'Not delivered to Claude ('+(m.err||'error')+'). Try again, or ask in the Claude chat.'})[m.state]||'';
 function renderMsgs(){
   const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
@@ -454,6 +487,8 @@ function renderMsgs(){
   if(!MSGS.length)h='<p class="small">Ask a question or ask for a change. Claude works on the branch, rebuilds this page and answers here. Chat on a file, the bubble on a change or + on a line points the next message at that code.</p>';
   if(MSGS.some(m=>m.role!=='claude'&&(m.state==='sent'||m.state==='working')))h+=`<div class="typing"><span class="dots"><i></i><i></i><i></i></span><span>${esc(STATUS&&STATUS.state==='working'&&STATUS.note||'Waiting for Claude…')}</span></div>`;
   box.innerHTML=h;if(atEnd)box.scrollTop=box.scrollHeight;
+  if(SEEN<0||chatShown())SEEN=MSGS.length;
+  else if(MSGS.slice(SEEN).some(m=>m.role==='claude')){$('mchat').classList.add('new');$('chatbtn').classList.add('new')}
 }
 function subChat(){
   if(!DB)return;if(unsub)unsub();MSGS=[];renderMsgs();
@@ -487,15 +522,17 @@ async function send(){
   DB.doc('status/claude').onSnapshot(sn=>{STATUS=sn.exists?sn.data():null;renderMsgs()},()=>{});
   document.body.classList.add('chat-on');$('chatbtn').innerHTML=BUBBLE+'Chat with Claude';
   $('chint').textContent='Chat with Claude in the pane on the right. Chat on the PR, a file, the bubble on a change or + on a line points your next message at that code.';
-  subChat();chatOpen(S.chat!==false);
+  subChat();if(small.matches)$('chat').hidden=false;else chatOpen(S.chat!==false);
 }catch(e){DB=null;CA=null}})();
 
 
 // ---- events
 $('prs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.pr=+b.dataset.i;$('refs').hidden=true;HIT=null;save();render();subChat()};
-$('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li)openPath(li.dataset.p)};
+$('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li){go('view');openPath(li.dataset.p)}};
+$('mtabs').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)};
+small.addEventListener('change',()=>{if(small.matches)go(S.v||'pr');else{delete document.body.dataset.v;if(S.chat!==false&&DB)chatOpen(true)}});
 $('code').onclick=e=>{const t=e.target,fc=t.closest('.fc'),x=fc&&fc.dataset.p;
-  if(t.closest('.cb')){ask(t.closest('.l'));return}
+  if(t.closest('.cb')||(DB&&matchMedia('(hover:none)').matches&&t.closest('.l em'))){ask(t.closest('.l'));return}
   const ch=t.closest('.gc,.fchat');if(ch){ask(ch);return}
   if(t.closest('.tg')){shut.has(x)?shut.delete(x):shut.add(x);code(true);return}
   if(t.closest('.xa')){full.has(x)?full.delete(x):full.add(x);code(true);return}
@@ -507,7 +544,7 @@ $('code').ondblclick=e=>{if(e.target.closest('.fh,.gap'))return;const w=String(g
 $('code').onscroll=place;$('pr').onscroll=place;window.addEventListener('resize',place);
 const closeRefs=()=>{$('refs').hidden=true;HIT=null;rehl()};
 $('refs').onclick=e=>{if(e.target.id==='rx'){closeRefs();return}
-  const r=e.target.closest('.r');if(r)openPath(r.dataset.p,+r.dataset.l)};
+  const r=e.target.closest('.r');if(r){go('view');openPath(r.dataset.p,+r.dataset.l)}};
 $('home').onclick=()=>{single=null;code(false)};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('mChanged').onclick=()=>{S.mode='changed';save();fileList()};$('mAll').onclick=()=>{S.mode='all';save();fileList()};
@@ -516,16 +553,19 @@ $('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())refs(e.target.val
 $('t').oninput=editSave;$('b').oninput=editSave;
 $('vWrite').onclick=()=>{view(false);save();$('b').focus()};$('vPrev').onclick=()=>{view(true);save()};
 $('pchat').onclick=()=>ask($('pchat'));
-$('chatbtn').onclick=()=>chatOpen($('chat').hidden);$('cx').onclick=()=>chatOpen(false);
+$('chatbtn').onclick=()=>chatOpen($('chat').hidden);$('cx').onclick=()=>small.matches?go('view'):chatOpen(false);
 $('abx').onclick=()=>{SEL=null;showAbout()};
 $('cf').onsubmit=e=>{e.preventDefault();send()};
-$('ci').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
-$('msgs').onclick=e=>{const b=e.target.closest('.ab');if(b&&b.dataset.a)reveal(b.dataset.a)};
+const touch=matchMedia('(hover:none)').matches;
+if(touch)$('chint2').textContent='';
+$('ci').onkeydown=e=>{if(!touch&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+$('msgs').onclick=e=>{const b=e.target.closest('.ab');if(b&&b.dataset.a){go('view');reveal(b.dataset.a)}};
 $('reset').onclick=()=>{delete S.edits[P().branch];save();draft();prList()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('b').value);$('copy').textContent='Copied'}catch(e){$('b').select();$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy description',1800)};
 document.onkeydown=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(e.key==='/'){e.preventDefault();$('q').focus()}else if(e.key==='n')step(1);else if(e.key==='p')step(-1);else if(e.key==='Escape')closeRefs()};
-sub();render();
+sub();render();if(small.matches)go(S.v||'pr');
+$('mfiles').textContent=`Files (${P().files.length})`;
 }
 </script>
 </body>
