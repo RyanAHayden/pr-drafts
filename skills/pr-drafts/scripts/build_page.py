@@ -123,16 +123,20 @@ def build(manifest_path, out):
         # Lines added or changed since the page this one replaces, so a reviewer sees what moved
         # after their comment. A rebuild of the same head keeps the marks it had.
         old = prev.get(p["branch"], {})
-        fresh, since = {}, ""
+        # rev is that change as a diff, removed lines included, shown at the top of the PR.
+        fresh, since, rev = {}, "", ""
         if old.get("head") == head:
-            fresh, since = old.get("fresh", {}), old.get("since", "")
+            fresh, since, rev = old.get("fresh", {}), old.get("since", ""), old.get("rev", "")
         elif old.get("head") and resolve(repo, old["head"]):
             since = old["head"]
             d = parse_diff(git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", since, head).decode("utf-8", "replace"))
             fresh = {path: h["adds"] for path, h in d.items() if path and h["adds"] and path in tree}
+            rev = git(repo, "diff", "-U2", "--no-color", "--no-ext-diff", since, head).decode("utf-8", "replace")
+            # ponytail: capped; past it the page says so and the blue bars still mark every added line
+            rev = rev if len(rev) <= 40000 else rev[:40000] + "\n… (cut: see the files)\n"
         prs.append({**{k: p.get(k, "") for k in ("branch", "title", "body", "status")}, "notes": p.get("notes", []),
                     "base": base, "head": head, "commits": commits, "files": files, "tree": tree,
-                    "fresh": fresh, "since": since})
+                    "fresh": fresh, "since": since, "rev": rev})
         if any(c["coauthors"] for c in commits):
             warn.append(f"{p['branch']}: has Co-authored-by trailers")
     # changed files first, then smallest first, until the budget runs out
@@ -203,9 +207,15 @@ def selftest():
         build(r / "pr.json", r / "out.html")
         data = json.loads(re.search(r"const DATA=(.*?);\n", (r / "out.html").read_text()).group(1).replace("<\\/", "</"))
         assert data["prs"][0]["fresh"] == {"a.rs": [4]}, data["prs"][0]["fresh"]
+        assert "+fn five() {}" in data["prs"][0]["rev"], data["prs"][0]["rev"]
+        (r / "a.rs").write_text("fn one() {}\nfn three() {}\nfn four() {}\n")
+        run("commit", "-qam", "drop five")
         build(r / "pr.json", r / "out.html")
         data = json.loads(re.search(r"const DATA=(.*?);\n", (r / "out.html").read_text()).group(1).replace("<\\/", "</"))
-        assert data["prs"][0]["fresh"] == {"a.rs": [4]}, "a rebuild of the same head keeps its marks"
+        assert data["prs"][0]["fresh"] == {} and "-fn five() {}" in data["prs"][0]["rev"], "a removal alone still shows"
+        build(r / "pr.json", r / "out.html")
+        data = json.loads(re.search(r"const DATA=(.*?);\n", (r / "out.html").read_text()).group(1).replace("<\\/", "</"))
+        assert data["prs"][0]["fresh"] == {} and "-fn five() {}" in data["prs"][0]["rev"], "a rebuild of the same head keeps its marks"
         print("selftest ok")
 
 

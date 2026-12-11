@@ -104,6 +104,9 @@ textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,mono
 .l.fr em{box-shadow:inset 3px 0 0 var(--coi)}
 .files .fd{width:8px;height:8px;border-radius:99px;background:var(--coi);flex:none}
 .fresh{border:1px solid var(--coi);background:var(--sel);border-radius:6px;padding:8px 12px;font-size:13px;margin:0}
+.fresh summary{cursor:pointer;font-weight:600}
+.rev{margin:8px 0 0;max-height:50vh;overflow:auto;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 0}
+.rev span{display:block;padding:0 8px}.rev .a{background:var(--add)}.rev .d{background:var(--del)}.rev .h{color:var(--mute)}
 .gap{display:flex;background:var(--gap);color:var(--mute);cursor:pointer;min-height:28px;align-items:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .gap:hover{color:var(--coi)}.gap b{width:8.4em;text-align:center;font-weight:400;flex:none}
 .l.flash{animation:fl 1.2s}
@@ -189,7 +192,7 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
     <nav class="prs" id="prs" aria-label="Pull requests in send order"></nav>
     <div class="state"><span class="badge" id="badge"></span><span id="meta"></span></div>
     <button class="btn" id="pchat"></button>
-    <p class="fresh" id="fresh" hidden></p>
+    <details class="fresh" id="fresh" open hidden><summary id="frs"></summary><pre class="rev" id="rev"></pre></details>
     <label class="t" for="t">Title<input type="text" id="t"></label>
     <div class="cbox" id="desc">
       <div class="chead" role="group" aria-label="Description"><button id="vWrite" aria-pressed="true">Write</button><button id="vPrev" aria-pressed="false">Preview</button></div>
@@ -324,7 +327,11 @@ function draft(){
   $('meta').innerHTML=`${esc(owner)} wants to merge ${p.commits.length} commit${p.commits.length===1?'':'s'} into <code>${esc(DATA.base)}</code> from <code>${esc(owner)}:${esc(p.branch)}</code> · <span class="n"><span class="p">+${add}</span> <span class="m">−${del}</span></span>`;
   link();
   const fr=Object.values(p.fresh||{}).reduce((a,l)=>a+l.length,0);
-  $('fresh').hidden=!fr;$('fresh').textContent=fr?`${fr} line${fr===1?'':'s'} changed since the last version (${(p.since||'').slice(0,7)}), marked with a blue bar.`:'';
+  // What the last change to this PR did, removals included, so an asked-for change is always visible.
+  const rv=(p.rev||'').split('\n').filter(l=>!/^(index |diff --git |new file|deleted file|similarity|rename )/.test(l));
+  const nr=rv.filter(l=>/^[+-](?![+-]{2} )/.test(l)).length;
+  $('fresh').hidden=!p.rev;$('frs').textContent=`Changed in the latest version: ${nr} line${nr===1?'':'s'}`+(fr?', added ones marked with a blue bar':'');
+  $('rev').innerHTML=rv.map(l=>`<span class="${/^(\+\+\+|---) /.test(l)?'h':l[0]==='+'?'a':l[0]==='-'?'d':l[0]==='@'?'h':''}">${esc(l)||' '}</span>`).join('');
   $('pchat').innerHTML=BUBBLE+'Chat about this PR';$('pchat').dataset.a=p.branch+' PR';$('pchat').dataset.l=p.branch+': the whole PR';
   const co=p.commits.filter(c=>c.coauthors);
   $('warn').hidden=!co.length;$('warn').textContent=co.length?`Co-authored-by in ${co.length} commit${co.length>1?'s':''}: ${co.map(c=>c.coauthors).join('; ')}`:'';
