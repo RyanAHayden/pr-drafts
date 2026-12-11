@@ -128,9 +128,10 @@ file), and declare the `comments` capability with `{"customAnchors": true}` so l
 locally (`xdg-open` / `open`); everything but comments works offline. Look at it once before handing
 it over: open a changed file and check the marked lines match the diff.
 
-When the user says they've commented, read the threads (`read_comments`), make the changes on the
-branch, rebuild and republish, and reply in each thread with what changed. A local session isn't woken
-by a comment sent to Claude, so tell the user to ask you to check.
+A comment the user sends to Claude reaches the session that published the page, anchored to its line
+(`read_comments` with the thread id). Make the change on the branch, re-run its tests, rebuild and
+republish, then reply in the thread with what changed (`reply_comment`). Resolve it once the change is
+in; leave it open while the user is still discussing it.
 
 ## 5. Hand over
 
