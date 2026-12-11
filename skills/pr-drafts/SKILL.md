@@ -118,17 +118,19 @@ What the user gets on the page:
 - ↑ / ↓ (or `n` / `p`) step through every change across all files. Only the code pane scrolls, so the
   buttons stay where they are. Clicking a file scrolls to its diff; an unchanged file opens on its own.
 - Double-clicking any name lists its definitions and every use across the branch; `/` searches the code.
-- Narrower windows: below 1400px the chat is a drawer over the code; below 900px (phones) one panel shows
-  at a time under a PR · Files · Code · Chat tab bar, a dot on Chat marks an unread answer, and on touch
-  screens tapping a line number points the next message at that line.
-- A **Chat with Claude** pane on the right, when published as an artifact. Messages live in the
-  artifact's database, so the pane shows the whole conversation, a typing indicator with what you are
-  doing, and your answers. Buttons point the next message at code ("About ..."):
-  - **Chat about this PR** in the PR column: `<branch> PR`
+- Phones (below 900px): one panel at a time under PR · Files · Code tabs; a dot on PR marks an unread
+  answer, and tapping a line number points the next message at that line.
+- After a change you publish, the open page reloads by itself and its header says "Claude updated this
+  PR: N lines changed" with **See what changed**, which jumps to your answer and its diff.
+- A **Conversation** in the PR column, when published as an artifact: messages live in the artifact's
+  database, with a typing indicator showing what you are doing, and your answers. **Write to Claude…**
+  opens claude.ai's own message box there; its Send to Claude wakes you in seconds. Buttons point the
+  next message at code:
   - **Chat** on a file header: `<branch> <path>`
   - the bubble at the right of each changed block: `<branch> <path>:R<first>-<last>` (`L…` for removed
     lines), with the block's code
   - `+` on hovering a line: `<branch> <path>:R<line>`
+  - **Write to Claude…** alone: `<branch> PR`
 - Lines changed since the previous build of the same page get a blue bar, with a count in the PR
   column: the builder compares each branch's head with the one in the file it overwrites. So rebuild
   to the same output path after acting on a comment, and the reviewer sees what moved.
@@ -141,14 +143,14 @@ it over: open a changed file and check the marked lines match the diff.
 
 ### Answering the chat
 
-The pane's **Write to Claude…** button (and every chat button) opens claude.ai's own composer docked
-in the pane, anchored to that code. Its **Send to Claude** wakes the publishing session in seconds.
+The Conversation's **Write to Claude…** button (and every chat button) opens claude.ai's own composer docked
+in the PR column, anchored to that code. Its **Send to Claude** wakes the publishing session in seconds.
 As it's sent, the page stores a copy as `chat/<id>` (`{pr, role: "you", text, about: {a, label}, at,
-state: "sent"}`), so the pane shows it at once. For each woken thread:
+state: "sent"}`), so the Conversation shows it at once. For each woken thread:
 
 1. `read_comments` on the thread; find its `chat/<id>` with `db_query` (`pr`, `role: "you"`, `state:
    "sent"`, newest `at`). None there (claude.ai doesn't offer every page the send hook): write the
-   thread's text as that message yourself, at its `created_at`, so the pane shows it.
+   thread's text as that message yourself, at its `created_at`, so the Conversation shows it.
 2. Show you're on it: set the message's `state` to `working`, and `status/claude` to
    `{state: "working", note: "Reading bin/foo.rs…"}`. Update the note as you go ("Running tests…").
 3. A change request ("do X better", "this is too complex", "fix …") changes the PR itself: edit its
@@ -161,9 +163,11 @@ state: "sent"}`), so the pane shows it at once. For each woken thread:
    `<branch>-alt` branch, added to the manifest as `hold` so it shows as its own tab.
    A question gets an answer from the code and no edit.
 4. Write the answer as a new `chat/<id>`, `{pr, role: "claude", text, at}` with `at` later than the
-   message's (Markdown renders). Say what changed, what was run, and what's left.
+   message's (Markdown renders). Say what changed, what was run, and what's left. If you changed the PR,
+   add `change: {head: "<new head, 7+ chars>", lines: <+/- lines in the diff since the last version>}`:
+   the page then shows that version's diff under your answer, so it's plain which message caused it.
 5. Set the message's `state` to `done`, `status/claude` to `{state: "idle"}`, then reply in the thread
-   with one line ("Answered in the chat pane.") and resolve it.
+   with one line ("Answered in the Conversation.") and resolve it.
 
 Every `db_write` to an existing document needs its current `ifVersion` from your last read or write.
 

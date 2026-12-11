@@ -94,19 +94,18 @@ textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,mono
 .l.a>span::before{content:"+"}.l.d>span::before{content:"-"}
 .cb{display:none;position:absolute;left:calc(8.4em - 10px);top:0;z-index:2;width:20px;height:20px;border:0;border-radius:6px;background:var(--coi);color:#fff;font:600 14px/20px -apple-system,sans-serif;cursor:pointer;padding:0}
 .chat-on .l:hover .cb,.chat-on .cb:focus-visible{display:block}
-.gc,.fchat,#pchat{display:none}
-.chat-on .fchat,.chat-on #pchat,.chat-on #chatbtn{display:inline-flex}
-#chatbtn{display:none;margin-left:auto}
+.gc,.fchat{display:none}
+.chat-on .fchat{display:inline-flex}
 .chat-on .gc{display:inline-flex;align-items:center;justify-content:center;position:sticky;right:6px;margin-left:auto;align-self:center;width:24px;height:20px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--mute);cursor:pointer;padding:0;z-index:2}
 .chat-on .gc:hover,.chat-on .gc:focus-visible{opacity:1;color:var(--coi);border-color:var(--coi)}
-.gc svg,.fchat svg,#pchat svg{width:14px;height:14px;fill:currentColor}
-.fchat svg,#pchat svg{margin-right:6px}
+.gc svg,.fchat svg{width:14px;height:14px;fill:currentColor}
+.fchat svg{margin-right:6px}
 .l.fr em{box-shadow:inset 3px 0 0 var(--coi)}
 .files .fd{width:8px;height:8px;border-radius:99px;background:var(--coi);flex:none}
 .fresh{border:1px solid var(--coi);background:var(--sel);border-radius:6px;padding:8px 12px;font-size:13px;margin:0}
 .fresh summary{cursor:pointer;font-weight:600}
 .rev{margin:8px 0 0;max-height:50vh;overflow:auto;font:12px/1.45 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 0}
-.rev span{display:block;padding:0 8px}.rev .a{background:var(--add)}.rev .d{background:var(--del)}.rev .h{color:var(--mute)}
+.rev span{display:block;padding:0 8px}.rev .a{background:var(--add)}.rev .d{background:var(--del)}.rev .hd{color:var(--mute)}
 .gap{display:flex;background:var(--gap);color:var(--mute);cursor:pointer;min-height:28px;align-items:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .gap:hover{color:var(--coi)}.gap b{width:8.4em;text-align:center;font-weight:400;flex:none}
 .l.flash{animation:fl 1.2s}
@@ -134,14 +133,17 @@ h3{font-size:14px;font-weight:600;margin:0 0 6px}
 label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
 .cm{font-size:13px;border-top:1px solid var(--line);padding-top:12px}
 .cm div{display:flex;gap:8px;margin-top:4px}.cm code{color:var(--coi);flex:none;background:none;padding:0}
-.app.chatting{grid-template-columns:minmax(280px,340px) 220px minmax(0,1fr) minmax(320px,380px)}
 .mtabs{display:none}
 .new::after{content:"";width:8px;height:8px;border-radius:99px;background:var(--coi);margin-left:6px;flex:none}
-.chat{display:flex;flex-direction:column;min-height:0;border-left:1px solid var(--line);background:var(--bg)}
-.chat>header{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);background:var(--zone);min-height:49px}
-.chat>header b{flex:1}
-.msgs{flex:1;overflow:auto;padding:12px;display:flex;flex-direction:column;gap:10px}
-.msg{max-width:92%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;align-self:flex-start;background:var(--zone)}
+.conv{display:none;flex-direction:column;gap:10px;flex:none}.chat-on .conv{display:flex}
+.conv h3{margin:0;display:flex;gap:8px;align-items:baseline}
+.conv:target,.flash-box{outline:2px solid var(--coi);outline-offset:4px;border-radius:6px}
+.upd{display:none;align-items:center;gap:8px;margin-left:auto;border:1px solid var(--coi);background:var(--sel);border-radius:99px;padding:2px 4px 2px 12px;font-size:13px}.upd.on{display:inline-flex}
+.chg{margin-top:8px;border-top:1px solid var(--line);padding-top:6px;font-size:13px}
+.chg summary{cursor:pointer;font-weight:600;color:var(--coi)}
+.chg .row{margin-top:6px}
+.msgs{display:flex;flex-direction:column;gap:10px}
+.msg{max-width:100%;border:1px solid var(--line);border-radius:12px;padding:8px 12px;align-self:flex-start;background:var(--zone)}
 .msg.me{align-self:flex-end;background:var(--sel);border-color:light-dark(#54aeff66,#4493f866)}
 .msg .md{padding:0;font-size:14px}.msg .md p{margin:.3em 0}.msg .md>:last-child{margin-bottom:0}
 .msg .small{display:block;text-align:right;margin-top:2px}
@@ -150,29 +152,20 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
 .dots{display:inline-flex;gap:3px}.dots i{width:6px;height:6px;border-radius:99px;background:currentColor;animation:dt 1.2s infinite}.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes dt{0%,60%,100%{opacity:.25}30%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.dots i{animation:none}}
-.cform{border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 #cw{min-height:44px;justify-content:center}
 .about{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}.about span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* Medium: three columns, the chat a drawer over the code */
-@media(max-width:1400px) and (min-width:901px){
-  .app.chatting{grid-template-columns:minmax(260px,320px) 210px minmax(0,1fr)}
-  .chat{position:fixed;top:0;right:0;bottom:0;width:min(400px,92vw);z-index:30;box-shadow:-8px 0 24px rgba(0,0,0,.25)}
-}
-@media(max-width:1100px) and (min-width:901px){.app,.app.chatting{grid-template-columns:260px 180px minmax(0,1fr)}.bar input{max-width:150px}}
+@media(max-width:1100px) and (min-width:901px){.app{grid-template-columns:260px 180px minmax(0,1fr)}.bar input{max-width:150px}}
 /* Small: one panel at a time, chosen from a tab bar */
 @media(max-width:900px){
   .top{padding:6px 12px;gap:2px 8px}.top h1{font-size:15px}.top .sub{font-size:12px;flex-basis:100%;order:3}
-  #chatbtn{display:none!important}
   .mtabs{display:flex;flex:none;border-bottom:1px solid var(--line);background:var(--zone);overflow-x:auto}
   .mtabs button{flex:1;border:0;border-bottom:2px solid transparent;background:none;padding:10px 8px;min-height:44px;cursor:pointer;font-weight:500;display:flex;align-items:center;justify-content:center;white-space:nowrap}
   .mtabs button[aria-selected=true]{border-bottom-color:#fd8c73;font-weight:600}
-  .mtabs #mchat{display:none}.chat-on .mtabs #mchat{display:flex}
-  .app,.app.chatting{display:block;flex:1;min-height:0}
-  .pr,.side,.view,.chat{display:none!important;height:100%;border:0}
+  .app{display:block;flex:1;min-height:0}
+  .pr,.side,.view{display:none!important;height:100%;border:0}
   body[data-v=pr] .pr,body[data-v=side] .side{display:block!important}
   body[data-v=pr] .pr{display:flex!important}
-  body[data-v=view] .view,body[data-v=chat] .chat{display:flex!important}
-  .chat{position:static;width:auto;box-shadow:none}
+  body[data-v=view] .view{display:flex!important}
   .bar{flex-wrap:wrap;padding:6px 8px}.bar input{max-width:none;flex:1 1 100%}
   .code{padding:8px}.fh{top:-8px;flex-wrap:wrap;row-gap:4px}.fh .fp{flex:1 1 calc(100% - 64px);order:-1}.fh .tg{order:-2}
   input[type=search],input[type=text],textarea{font-size:16px}
@@ -184,15 +177,21 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
 <header class="top">
   <h1 id="ttl">__TITLE__</h1>
   <p class="sub" id="sub"></p>
-  <button class="btn" id="chatbtn" aria-pressed="false"></button>
+  <span class="upd" id="upd" role="status"><span id="updt"></span><button class="btn sm" id="updb">See what changed</button></span>
 </header>
-<nav class="mtabs" id="mtabs" role="tablist" aria-label="Sections"><button data-v="pr" role="tab">PR</button><button data-v="side" role="tab" id="mfiles">Files</button><button data-v="view" role="tab">Code</button><button data-v="chat" role="tab" id="mchat">Chat</button></nav>
+<nav class="mtabs" id="mtabs" role="tablist" aria-label="Sections"><button data-v="pr" role="tab" id="mpr">PR</button><button data-v="side" role="tab" id="mfiles">Files</button><button data-v="view" role="tab">Code</button></nav>
 <main class="app">
   <section class="pr" id="pr" aria-label="Pull request">
     <nav class="prs" id="prs" aria-label="Pull requests in send order"></nav>
     <div class="state"><span class="badge" id="badge"></span><span id="meta"></span></div>
-    <button class="btn" id="pchat"></button>
-    <details class="fresh" id="fresh" open hidden><summary id="frs"></summary><pre class="rev" id="rev"></pre></details>
+    <section class="conv" id="conv" aria-label="Conversation with Claude">
+      <h3>Conversation <span class="small" id="cst"></span></h3>
+      <div class="msgs" id="msgs" aria-live="polite"></div>
+      <div class="about" id="about" hidden><span id="aboutt"></span><button type="button" class="btn sm" id="abx" aria-label="Clear what this is about">✕</button></div>
+      <button type="button" class="btn pri" id="cw">Write to Claude…</button>
+      <span class="small" id="chint2">Opens claude.ai's message box here. Send to Claude reaches Claude Code in seconds; a change it makes shows up under its answer.</span>
+    </section>
+    <details class="fresh" id="fresh" open hidden><summary id="frs"></summary><pre class="rev" id="rev"></pre><div class="row" style="margin-top:6px"><button class="btn sm" data-step="1">Step through it in the code</button></div></details>
     <label class="t" for="t">Title<input type="text" id="t"></label>
     <div class="cbox" id="desc">
       <div class="chead" role="group" aria-label="Description"><button id="vWrite" aria-pressed="true">Write</button><button id="vPrev" aria-pressed="false">Preview</button></div>
@@ -228,15 +227,6 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
     <div class="code" id="code" tabindex="0"></div>
     <section class="refs" id="refs" hidden aria-live="polite"></section>
   </section>
-  <aside class="chat" id="chat" hidden aria-label="Chat with Claude">
-    <header><b>Chat with Claude</b><span class="small" id="cst"></span><button class="btn sq" id="cx" aria-label="Close chat">✕</button></header>
-    <div class="msgs" id="msgs" aria-live="polite"></div>
-    <form class="cform" id="cf">
-      <div class="about" id="about" hidden><span id="aboutt"></span><button type="button" class="btn sm" id="abx" aria-label="Clear what this is about">✕</button></div>
-      <button type="button" class="btn pri" id="cw">Write to Claude…</button>
-      <span class="small" id="chint2">Opens claude.ai's message box here. Send to Claude reaches Claude Code in seconds.</span>
-    </form>
-  </aside>
 </main>
 <script>
 const DATA=/*__DATA__*/null;
@@ -254,9 +244,9 @@ const owner=DATA.fork.split('/')[0];
 const CTX=3;
 const small=matchMedia('(max-width:900px)');
 // On a small screen one panel shows at a time; elsewhere this only opens the chat.
-function go(v){if(v==='chat'&&$('chat').hidden)chatOpen(true);if(!small.matches)return;S.v=v;save();document.body.dataset.v=v;
+function go(v){if(!small.matches)return;S.v=v;save();document.body.dataset.v=v;
   for(const b of $('mtabs').children)b.setAttribute('aria-selected',b.dataset.v===v);
-  if(v==='chat'){$('mchat').classList.remove('new');SEEN=MSGS.length}place()}
+  if(v==='pr'){$('mpr').classList.remove('new');SEEN=MSGS.length}place()}
 const BUBBLE='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.75C1 1.78 1.78 1 2.75 1h10.5c.97 0 1.75.78 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.57 2.57A1.46 1.46 0 0 1 4 13.54V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>';
 // what each chat anchor is about, for Claude: the code of a change group, a file's summary
 const ABOUT=new Map();
@@ -330,9 +320,8 @@ function draft(){
   // What the last change to this PR did, removals included, so an asked-for change is always visible.
   const rv=(p.rev||'').split('\n').filter(l=>!/^(index |diff --git |new file|deleted file|similarity|rename )/.test(l));
   const nr=rv.filter(l=>/^[+-](?![+-]{2} )/.test(l)).length;
-  $('fresh').hidden=!p.rev;$('frs').textContent=`Changed in the latest version: ${nr} line${nr===1?'':'s'}`+(fr?', added ones marked with a blue bar':'');
-  $('rev').innerHTML=rv.map(l=>`<span class="${/^(\+\+\+|---) /.test(l)?'h':l[0]==='+'?'a':l[0]==='-'?'d':l[0]==='@'?'h':''}">${esc(l)||' '}</span>`).join('');
-  $('pchat').innerHTML=BUBBLE+'Chat about this PR';$('pchat').dataset.a=p.branch+' PR';$('pchat').dataset.l=p.branch+': the whole PR';
+  $('fresh').hidden=!p.rev||claimed();$('frs').textContent=`Changed in the latest version: ${nr} line${nr===1?'':'s'}`+(fr?', added ones marked with a blue bar':'');
+  $('rev').innerHTML=revHtml(p);
   const co=p.commits.filter(c=>c.coauthors);
   $('warn').hidden=!co.length;$('warn').textContent=co.length?`Co-authored-by in ${co.length} commit${co.length>1?'s':''}: ${co.map(c=>c.coauthors).join('; ')}`:'';
   $('notes').innerHTML=(p.notes.length?`<h3>Reviewer notes</h3><ul>${p.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:'')+
@@ -471,32 +460,49 @@ function ask(el){const a=el.dataset.a,p=P();
   const label=el.dataset.l||a.slice(p.branch.length+1);
   let detail=ABOUT.get(a);
   if(!detail&&el.classList.contains('fchat')){const f=p.files.find(g=>p.branch+' '+g.path===a);detail=f?`File ${f.path} (${f.status}, +${f.add} −${f.del})`:''}
-  if(!detail&&el.id==='pchat')detail=`PR "${ed(p,'title')}" on ${p.branch}, ${p.files.length} files`;
   if(!detail)detail=(el.querySelector('span')?.textContent||'').slice(0,400);
-  SEL={a,label:label.slice(0,120),detail:(detail||'').slice(0,480)};showAbout();chatOpen(true);write()}
+  SEL={a,label:label.slice(0,120),detail:(detail||'').slice(0,480)};showAbout();toConv();write()}
 function showAbout(){$('about').hidden=!SEL;$('aboutt').textContent=SEL?'About '+SEL.label:''}
 function reveal(a){
   const sp=a.indexOf(' '),br=a.slice(0,sp),rest=a.slice(sp+1),i=DATA.prs.findIndex(p=>p.branch===br);if(i<0)return;
   if(i!==S.pr){S.pr=i;save();render()}
-  if(rest==='PR'||rest==='description'){$('pchat').scrollIntoView({block:'nearest'});place();return}
+  if(rest==='PR'||rest==='description'){toConv();place();return}
   const m=/^(.*?)(?::([LR])(\d+)(?:-\d+)?)?$/.exec(rest);if(!m)return;
   single=null;shut.delete(m[1]);if(m[2])full.add(m[1]);code(true);
   const el=findAnchor(a)||$('code').querySelector(`.fc[data-p="${CSS.escape(m[1])}"]`);if(el){if(el.classList.contains('fc')){const c=$('code');c.scrollTop+=el.getBoundingClientRect().top-c.getBoundingClientRect().top-12}else show(el.closest('.l')||el,.35)}place()
 }
-// ---- chat: messages live in the artifact's db; sending also pings Claude through one comment thread
-function chatOpen(on){S.chat=on;save();$('chat').hidden=!on;document.querySelector('.app').classList.toggle('chatting',on);$('chatbtn').setAttribute('aria-pressed',on);
-  if(on){$('chatbtn').classList.remove('new');SEEN=MSGS.length;if(small.matches&&document.body.dataset.v!=='chat')go('chat');}}
-const chatShown=()=>small.matches?document.body.dataset.v==='chat':!$('chat').hidden;
+// ---- chat: the Conversation in the PR column. Messages live in the artifact's db; typing happens in
+// claude.ai's own composer, whose Send to Claude wakes Claude Code. A reply that changed the PR carries
+// change: {head, lines}, and shows that version's diff under it.
+function toConv(){go('pr');$('conv').scrollIntoView({block:'nearest'})}
+const revLines=p=>(p.rev||'').split('\n').filter(l=>l&&!/^(index |diff --git |new file|deleted file|similarity|rename )/.test(l));
+const revHtml=p=>revLines(p).map(l=>`<span class="${/^(\+\+\+|---) /.test(l)?'hd':l[0]==='+'?'a':l[0]==='-'?'d':l[0]==='@'?'hd':''}">${esc(l)}</span>`).join('');
+const claimed=()=>MSGS.some(m=>m.change&&m.change.head&&P().head.startsWith(m.change.head));
+function chgCard(m){const p=P(),cur=p.rev&&p.head.startsWith(m.change.head),n=m.change.lines;
+  const what=`Updated the PR${n?`: ${n} line${n===1?'':'s'} changed`:''}`;
+  if(!cur)return `<div class="chg small">${esc(what)} (<code>${esc(String(m.change.head).slice(0,7))}</code>, since replaced by a later version)</div>`;
+  return `<details class="chg" open><summary>${esc(what)}</summary><pre class="rev">${revHtml(p)}</pre><div class="row"><button class="btn sm" data-step="1">Step through it in the code</button></div></details>`}
 const stateText=m=>({sent:'Sent',working:'Claude is on it',done:'Answered',failed:'Not delivered to Claude'})[m.state]||'';
 function renderMsgs(){
   const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
-  let h=MSGS.map(m=>`<div class="msg ${m.role==='claude'?'cl':'me'}">${m.about&&m.about.label?`<button class="ab" data-a="${esc(m.about.a||'')}" title="Show in the code">${esc(m.about.label)}</button>`:''}<div class="md">${mdDoc(String(m.text||''))}</div>${m.role!=='claude'?`<span class="small">${esc(stateText(m))}</span>`:''}</div>`).join('');
-  if(!MSGS.length)h='<p class="small">Ask a question or ask for a change. Claude works on the branch, rebuilds this page and answers here. Chat on a file, the bubble on a change or + on a line points the next message at that code.</p>';
+  let h=MSGS.map(m=>`<div class="msg ${m.role==='claude'?'cl':'me'}" data-id="${esc(m.id)}">${m.about&&m.about.label?`<button class="ab" data-a="${esc(m.about.a||'')}" title="Show in the code">${esc(m.about.label)}</button>`:''}<div class="md">${mdDoc(String(m.text||''))}</div>${m.role==='claude'&&m.change?chgCard(m):''}${m.role!=='claude'?`<span class="small">${esc(stateText(m))}</span>`:''}</div>`).join('');
+  if(!MSGS.length)h='<p class="small">Ask a question or ask for a change. Claude changes the branch, rebuilds this page and answers here, with the change under its answer. Chat on a file, the bubble on a change or + on a line points the next message at that code.</p>';
   if(MSGS.some(m=>m.role!=='claude'&&(m.state==='sent'||m.state==='working')))h+=`<div class="typing"><span class="dots"><i></i><i></i><i></i></span><span>${esc(STATUS&&STATUS.state==='working'&&STATUS.note||'Waiting for Claude…')}</span></div>`;
-  box.innerHTML=h;if(atEnd)box.scrollTop=box.scrollHeight;
-  if(SEEN<0||chatShown())SEEN=MSGS.length;
-  else if(MSGS.slice(SEEN).some(m=>m.role==='claude')){$('mchat').classList.add('new');$('chatbtn').classList.add('new')}
+  box.innerHTML=h;$('fresh').hidden=!P().rev||claimed();
+  const shown=!small.matches||document.body.dataset.v==='pr';
+  if(SEEN<0||shown)SEEN=MSGS.length;
+  else if(MSGS.slice(SEEN).some(m=>m.role==='claude'))$('mpr').classList.add('new');
+  announce();
 }
+// The page reloads on its own when Claude republishes. Say so once, and point at what changed.
+function changeEl(){return document.querySelector('.msg .chg[open]')?.closest('.msg')||(!$('fresh').hidden&&$('fresh'))}
+function announce(){const p=P(),seen=(S.heads||{})[p.branch];
+  if(!p.rev||!seen||seen===p.head){S.heads=Object.assign(S.heads||{},{[p.branch]:p.head});save();return}
+  const n=revLines(p).filter(l=>/^[+-](?![+-]{2} )/.test(l)).length;
+  $('updt').textContent=`Claude updated this PR: ${n} line${n===1?'':'s'} changed`;$('upd').classList.add('on')}
+function seeChange(){const p=P();S.heads=Object.assign(S.heads||{},{[p.branch]:p.head});save();$('upd').classList.remove('on');
+  go('pr');const el=changeEl();if(!el)return;el.scrollIntoView({block:'start',behavior:'smooth'});el.classList.add('flash-box');setTimeout(()=>el.classList.remove('flash-box'),2500)}
+function stepFresh(){const p=P(),f=Object.keys(p.fresh||{})[0];if(!f)return;go('view');openPath(f,p.fresh[f][0])}
 function subChat(){
   if(!DB)return;if(unsub)unsub();MSGS=[];renderMsgs();
   const t=setTimeout(()=>{$('cst').textContent="Can't reach the chat yet"},10000);
@@ -523,11 +529,11 @@ function onSend(req){
   const [c,d]=await Promise.all([window.claude.use('comments'),window.claude.use('db')]);
   if(!c||!d||!c.customAnchors)return;CM=c;DB=d;
   CA=await c.customAnchors({mode:()=>{},threads:l=>{THREADS=l||[];place()},reveal:()=>{}});
-  if('onSendToClaude' in c)c.onSendToClaude(onSend);else $('chint2').textContent="Open claude.ai's message box here. Your messages show in the pane once Claude answers.";
+  if(!('onSendToClaude' in c))$('chint2').textContent="Opens claude.ai's message box here. Send to Claude reaches Claude Code in seconds; your message shows here with its answer.";else c.onSendToClaude(onSend);
   DB.doc('status/claude').onSnapshot(sn=>{STATUS=sn.exists?sn.data():null;renderMsgs()},()=>{});
-  document.body.classList.add('chat-on');$('chatbtn').innerHTML=BUBBLE+'Chat with Claude';
-  $('chint').textContent='Chat with Claude in the pane on the right. Chat on the PR, a file, the bubble on a change or + on a line points your next message at that code.';
-  subChat();if(small.matches)$('chat').hidden=false;else chatOpen(S.chat!==false);
+  document.body.classList.add('chat-on');
+  $('chint').textContent='Chat with Claude in the Conversation above. Chat on a file, the bubble on a change or + on a line points your next message at that code.';
+  subChat();
 }catch(e){DB=null;CA=null}})();
 
 
@@ -535,7 +541,7 @@ function onSend(req){
 $('prs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.pr=+b.dataset.i;$('refs').hidden=true;HIT=null;save();render();subChat()};
 $('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li){go('view');openPath(li.dataset.p)}};
 $('mtabs').onclick=e=>{const b=e.target.closest('button[data-v]');if(b)go(b.dataset.v)};
-small.addEventListener('change',()=>{if(small.matches)go(S.v||'pr');else{delete document.body.dataset.v;if(S.chat!==false&&DB)chatOpen(true)}});
+small.addEventListener('change',()=>{if(small.matches)go(S.v||'pr');else delete document.body.dataset.v});
 $('code').onclick=e=>{const t=e.target,fc=t.closest('.fc'),x=fc&&fc.dataset.p;
   if(t.closest('.cb')||(DB&&matchMedia('(hover:none)').matches&&t.closest('.l em'))){ask(t.closest('.l'));return}
   const ch=t.closest('.gc,.fchat');if(ch){ask(ch);return}
@@ -557,16 +563,16 @@ $('ff').oninput=fileList;
 $('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())refs(e.target.value.trim(),false)};
 $('t').oninput=editSave;$('b').oninput=editSave;
 $('vWrite').onclick=()=>{view(false);save();$('b').focus()};$('vPrev').onclick=()=>{view(true);save()};
-$('pchat').onclick=()=>ask($('pchat'));
-$('chatbtn').onclick=()=>chatOpen($('chat').hidden);$('cx').onclick=()=>small.matches?go('view'):chatOpen(false);
+$('updb').onclick=seeChange;
 $('abx').onclick=()=>{SEL=null;showAbout()};
-$('cf').onsubmit=e=>e.preventDefault();$('cw').onclick=write;
-$('msgs').onclick=e=>{const b=e.target.closest('.ab');if(b&&b.dataset.a){go('view');reveal(b.dataset.a)}};
+$('cw').onclick=write;
+$('msgs').onclick=e=>{const b=e.target.closest('.ab');if(b&&b.dataset.a){go('view');reveal(b.dataset.a)}if(e.target.closest('[data-step]'))stepFresh()};
+$('fresh').onclick=e=>{if(e.target.closest('[data-step]'))stepFresh()};
 $('reset').onclick=()=>{delete S.edits[P().branch];save();draft();prList()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('b').value);$('copy').textContent='Copied'}catch(e){$('b').select();$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy description',1800)};
 document.onkeydown=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
   if(e.key==='/'){e.preventDefault();$('q').focus()}else if(e.key==='n')step(1);else if(e.key==='p')step(-1);else if(e.key==='Escape')closeRefs()};
-sub();render();if(small.matches)go(S.v||'pr');
+sub();render();announce();if(small.matches)go(S.v||'pr');
 $('mfiles').textContent=`Files (${P().files.length})`;
 }
 </script>

@@ -3,7 +3,7 @@
 A [Claude Code](https://claude.com/claude-code) skill for contributing to other people's projects. Claude prepares the
 pull requests; you review them on one page and send them yourself.
 
-![The review page for a real PR to omacom/omarchy: the PR on the left, the changed files, every diff stacked, and the chat pane with an example conversation](docs/screenshot.png)
+![The review page for an example PR: the PR and its conversation with Claude on the left, where an answer carries the change it made, the changed files, and every diff stacked, with changed lines marked](docs/screenshot.png)
 
 ![The description previewed as GitHub will show it, while stepping through the changes](docs/screenshot-preview.png)
 
@@ -21,9 +21,9 @@ What it does:
   - every diff stacked on the right, with collapsible files, a Viewed checkbox and expandable context
   - ↑ / ↓ step through every change without the page jumping around
   - double-click any name to see its definitions and every use, and search the code
-  - a chat pane: ask Claude about the whole PR, one file, one block of changes or one line ("this is
+  - a conversation in the PR column: ask Claude about the whole PR, one file, one block of changes or one line ("this is
     too complex"), see it working, and read its answer; it changes the branch, rebuilds the page and
-    marks the lines it changed (when the page is published as a claude.ai artifact)
+    shows the change under its answer (when the page is published as a claude.ai artifact)
 - **A send button** that opens GitHub's own new-PR form, filled in. Nothing is sent until you click
   *Create pull request*. Claude never opens the PR for you.
 
