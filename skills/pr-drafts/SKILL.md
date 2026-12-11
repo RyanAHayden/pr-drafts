@@ -141,21 +141,22 @@ it over: open a changed file and check the marked lines match the diff.
 
 ### Answering the chat
 
-Sending a message stores it as `chat/<id>` (`{pr, role: "you", text, about: {a, label, detail}, at,
-state: "sent"}`) and pings the session that published the page through one comment thread, whose text
-reads `Chat message chat/<id> on <branch> about <anchor>:` and the message. For each ping:
+The pane's **Write to Claude…** button (and every chat button) opens claude.ai's own composer docked
+in the pane, anchored to that code. Its **Send to Claude** wakes the publishing session in seconds.
+As it's sent, the page stores a copy as `chat/<id>` (`{pr, role: "you", text, about: {a, label}, at,
+state: "sent"}`), so the pane shows it at once. For each woken thread:
 
-1. `read_comments` on the thread, then `db_get` `chat/<id>` for the message and its version.
-2. Show you're on it: `db_write` the message's `state` to `working`, and set `status/claude` to
+1. `read_comments` on the thread; find its `chat/<id>` with `db_query` (`pr`, `role: "you"`, `state:
+   "sent"`, newest `at`).
+2. Show you're on it: set the message's `state` to `working`, and `status/claude` to
    `{state: "working", note: "Reading bin/foo.rs…"}`. Update the note as you go ("Running tests…").
 3. Answer a question from the code. For a change: edit the branch, re-run its tests, update the draft
    if it no longer matches, push the fork, rebuild to the same output path (so the changed lines get
-   their blue bar) and republish.
-4. Write the answer as a new `chat/<id>` document, `{pr, role: "claude", text, at}` with `at` later
-   than the message's (Markdown renders). Say what changed, what was run, and what's left.
-5. Set the message's `state` to `done` and `status/claude` to `{state: "idle"}`.
-6. Reply in the comment thread with one line ("Answered in the chat pane.") and resolve it, so the
-   next message starts clean.
+   their blue bar) and republish. Open pages move to the new version on their own.
+4. Write the answer as a new `chat/<id>`, `{pr, role: "claude", text, at}` with `at` later than the
+   message's (Markdown renders). Say what changed, what was run, and what's left.
+5. Set the message's `state` to `done`, `status/claude` to `{state: "idle"}`, then reply in the thread
+   with one line ("Answered in the chat pane.") and resolve it.
 
 Every `db_write` to an existing document needs its current `ifVersion` from your last read or write.
 

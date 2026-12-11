@@ -148,7 +148,7 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
 @keyframes dt{0%,60%,100%{opacity:.25}30%{opacity:1}}
 @media(prefers-reduced-motion:reduce){.dots i{animation:none}}
 .cform{border-top:1px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
-.cform textarea{min-height:72px;max-height:200px;border:1px solid var(--line);border-radius:6px;font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans",Helvetica,Arial,sans-serif;resize:vertical}
+#cw{min-height:44px;justify-content:center}
 .about{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--mute)}.about span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* Medium: three columns, the chat a drawer over the code */
 @media(max-width:1400px) and (min-width:901px){
@@ -172,7 +172,7 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
   .chat{position:static;width:auto;box-shadow:none}
   .bar{flex-wrap:wrap;padding:6px 8px}.bar input{max-width:none;flex:1 1 100%}
   .code{padding:8px}.fh{top:-8px;flex-wrap:wrap;row-gap:4px}.fh .fp{flex:1 1 calc(100% - 64px);order:-1}.fh .tg{order:-2}
-  input[type=search],input[type=text],textarea,.cform textarea{font-size:16px}
+  input[type=search],input[type=text],textarea{font-size:16px}
 }
 @media(hover:none){.btn{min-height:40px}.btn.sm{height:36px}.gc{width:32px!important;height:28px!important}.l em{cursor:pointer}}
 </style>
@@ -230,8 +230,8 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <form class="cform" id="cf">
       <div class="about" id="about" hidden><span id="aboutt"></span><button type="button" class="btn sm" id="abx" aria-label="Clear what this is about">✕</button></div>
-      <textarea id="ci" placeholder="Ask about the PR, or ask for a change ('this is too complex')" aria-label="Message to Claude"></textarea>
-      <div class="row" style="align-items:center"><span class="small" style="flex:1" id="chint2">Enter sends, Shift+Enter for a new line</span><button class="btn pri" id="csend">Send</button></div>
+      <button type="button" class="btn pri" id="cw">Write to Claude…</button>
+      <span class="small" id="chint2">Opens claude.ai's message box here. Send to Claude reaches Claude Code in seconds.</span>
     </form>
   </aside>
 </main>
@@ -455,7 +455,7 @@ function refs(q,word){
 function render(){prList();draft();single=null;shut=new Set(Object.keys(viewed()));full=new Set();gaps=new Set();code(false)}
 
 // ---- chat buttons point the next chat message at code; claude.ai's comment pins are kept off the code
-let CA=null,THREADS=[],pend=0,DB=null,CM=null,unsub=null,MSGS=[],STATUS=null,SEL=null,THREAD=null,SEEN=-1;
+let CA=null,THREADS=[],pend=0,DB=null,CM=null,unsub=null,MSGS=[],STATUS=null,SEL=null,SEEN=-1;
 function findAnchor(a){return document.querySelector(`[data-a="${CSS.escape(a)}"]`)}
 // The page's own threads carry chat pings, read in the pane: no pins on the code for them.
 function place(){if(!CA||pend)return;pend=setTimeout(()=>{pend=0;CA.placed(Object.fromEntries(THREADS.map(t=>[t.id,null])))},16)}
@@ -466,7 +466,7 @@ function ask(el){const a=el.dataset.a,p=P();
   if(!detail&&el.classList.contains('fchat')){const f=p.files.find(g=>p.branch+' '+g.path===a);detail=f?`File ${f.path} (${f.status}, +${f.add} −${f.del})`:''}
   if(!detail&&el.id==='pchat')detail=`PR "${ed(p,'title')}" on ${p.branch}, ${p.files.length} files`;
   if(!detail)detail=(el.querySelector('span')?.textContent||'').slice(0,400);
-  SEL={a,label:label.slice(0,160),detail:(detail||'').slice(0,2000)};showAbout();chatOpen(true)}
+  SEL={a,label:label.slice(0,120),detail:(detail||'').slice(0,480)};showAbout();chatOpen(true);write()}
 function showAbout(){$('about').hidden=!SEL;$('aboutt').textContent=SEL?'About '+SEL.label:''}
 function reveal(a){
   const sp=a.indexOf(' '),br=a.slice(0,sp),rest=a.slice(sp+1),i=DATA.prs.findIndex(p=>p.branch===br);if(i<0)return;
@@ -478,9 +478,9 @@ function reveal(a){
 }
 // ---- chat: messages live in the artifact's db; sending also pings Claude through one comment thread
 function chatOpen(on){S.chat=on;save();$('chat').hidden=!on;document.querySelector('.app').classList.toggle('chatting',on);$('chatbtn').setAttribute('aria-pressed',on);
-  if(on){$('chatbtn').classList.remove('new');SEEN=MSGS.length;if(small.matches&&document.body.dataset.v!=='chat')go('chat');if(!small.matches||document.body.dataset.v==='chat')$('ci').focus()}}
+  if(on){$('chatbtn').classList.remove('new');SEEN=MSGS.length;if(small.matches&&document.body.dataset.v!=='chat')go('chat');}}
 const chatShown=()=>small.matches?document.body.dataset.v==='chat':!$('chat').hidden;
-const stateText=m=>({sent:'Sent',working:'Claude is on it',done:'Answered',failed:'Not delivered to Claude ('+(m.err||'error')+'). Try again, or ask in the Claude chat.'})[m.state]||'';
+const stateText=m=>({sent:'Sent',working:'Claude is on it',done:'Answered',failed:'Not delivered to Claude'})[m.state]||'';
 function renderMsgs(){
   const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
   let h=MSGS.map(m=>`<div class="msg ${m.role==='claude'?'cl':'me'}">${m.about&&m.about.label?`<button class="ab" data-a="${esc(m.about.a||'')}" title="Show in the code">${esc(m.about.label)}</button>`:''}<div class="md">${mdDoc(String(m.text||''))}</div>${m.role!=='claude'?`<span class="small">${esc(stateText(m))}</span>`:''}</div>`).join('');
@@ -498,27 +498,25 @@ function subChat(){
     MSGS=sn.docs.map(d=>Object.assign({id:d.id},d.data()));renderMsgs()},
     e=>{clearTimeout(t);$('cst').textContent='Chat unavailable ('+e.code+')'});
 }
-async function ping(id,doc){
-  const can=await CM.canSendToClaude();if(can!=='available')throw {code:can};
-  const text=`Chat message chat/${id} on ${doc.pr}${doc.about?' about '+doc.about.a:''}:\n${doc.text}`.slice(0,3900);
-  let r=null;
-  if(THREAD)try{r=await CM.sendToClaude({threadId:THREAD,text})}catch(e){if(e.code!=='reply_limit'&&e.code!=='not_found')throw e}
-  if(!r){r=await CM.sendToClaude({anchor:await CM.anchorFor($('chat')),text});THREAD=r.threadId;DB.doc('status/thread').set({id:THREAD}).catch(()=>{})}
+// Typing happens in claude.ai's own composer, docked at the bottom of the pane: its Send to Claude
+// wakes the Claude Code session at once, which a message sent by page code can't.
+async function write(){
+  if(!CA)return;const p=P(),a=SEL?SEL.a:p.branch+' PR';
+  const o={label:SEL?SEL.label:'PR: '+ed(p,'title').slice(0,100),detail:SEL?SEL.detail:`PR "${ed(p,'title')}" on ${p.branch}, ${p.files.length} files`};
+  try{let r=await CA.compose(a,$('cw'),o);if(!r.opened)r=await CA.compose(a,$('cw'),o)}catch(e){$('cst').textContent='Message box unavailable ('+e.code+')'}
 }
-async function send(){
-  const text=$('ci').value.trim();if(!text||!DB)return;
-  const p=P(),doc={pr:p.branch,role:'you',text:text.slice(0,8000),about:SEL,at:Date.now(),state:'sent'};
-  $('csend').classList.add('off');let ref;
-  try{ref=await DB.collection('chat').add(doc)}catch(e){$('cst').textContent=e.code==='quota_exceeded'?'The chat is full':'Not sent ('+e.code+')';$('csend').classList.remove('off');return}
-  $('ci').value='';SEL=null;showAbout();$('csend').classList.remove('off');
-  try{await ping(ref.id,doc)}catch(e){ref.update({state:'failed',err:e.code||'error'}).catch(()=>{})}
-}
+// Echo each message into the pane as it's sent; it still goes to Claude as written.
+function onSend(req){
+  if(DB){const b=P().branch,a=req.anchor||'';
+    DB.collection('chat').add({pr:b,role:'you',text:String(req.text).slice(0,4096),about:a&&a!==b+' PR'?{a,label:req.label||a.slice(b.length+1)}:null,at:Date.now(),state:'sent'}).catch(()=>{});
+    SEL=null;showAbout()}
+  return {handled:false}}
 (async()=>{try{
   if(!window.claude||!window.claude.use)return;
   const [c,d]=await Promise.all([window.claude.use('comments'),window.claude.use('db')]);
   if(!c||!d||!c.customAnchors)return;CM=c;DB=d;
   CA=await c.customAnchors({mode:()=>{},threads:l=>{THREADS=l||[];place()},reveal:()=>{}});
-  const th=await DB.doc('status/thread').get().catch(()=>null);if(th&&th.exists)THREAD=th.data().id||null;
+  if('onSendToClaude' in c)c.onSendToClaude(onSend);else $('chint2').textContent="Open claude.ai's message box here. Your messages show in the pane once Claude answers.";
   DB.doc('status/claude').onSnapshot(sn=>{STATUS=sn.exists?sn.data():null;renderMsgs()},()=>{});
   document.body.classList.add('chat-on');$('chatbtn').innerHTML=BUBBLE+'Chat with Claude';
   $('chint').textContent='Chat with Claude in the pane on the right. Chat on the PR, a file, the bubble on a change or + on a line points your next message at that code.';
@@ -555,10 +553,7 @@ $('vWrite').onclick=()=>{view(false);save();$('b').focus()};$('vPrev').onclick=(
 $('pchat').onclick=()=>ask($('pchat'));
 $('chatbtn').onclick=()=>chatOpen($('chat').hidden);$('cx').onclick=()=>small.matches?go('view'):chatOpen(false);
 $('abx').onclick=()=>{SEL=null;showAbout()};
-$('cf').onsubmit=e=>{e.preventDefault();send()};
-const touch=matchMedia('(hover:none)').matches;
-if(touch)$('chint2').textContent='';
-$('ci').onkeydown=e=>{if(!touch&&e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};
+$('cf').onsubmit=e=>e.preventDefault();$('cw').onclick=write;
 $('msgs').onclick=e=>{const b=e.target.closest('.ab');if(b&&b.dataset.a){go('view');reveal(b.dataset.a)}};
 $('reset').onclick=()=>{delete S.edits[P().branch];save();draft();prList()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('b').value);$('copy').textContent='Copied'}catch(e){$('b').select();$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy description',1800)};
