@@ -5,7 +5,7 @@ pull requests; you review them on one page and send them yourself.
 
 ![The review page for a real PR to omacom/omarchy: the PR and its description on the left, the changed files in the middle, every diff stacked on the right](docs/screenshot.png)
 
-![The same page in dark mode, with the description previewed as GitHub will show it](docs/screenshot-dark.png)
+![The description previewed as GitHub will show it, while stepping through the changes](docs/screenshot-preview.png)
 
 What it does:
 
