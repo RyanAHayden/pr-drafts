@@ -147,7 +147,8 @@ As it's sent, the page stores a copy as `chat/<id>` (`{pr, role: "you", text, ab
 state: "sent"}`), so the pane shows it at once. For each woken thread:
 
 1. `read_comments` on the thread; find its `chat/<id>` with `db_query` (`pr`, `role: "you"`, `state:
-   "sent"`, newest `at`).
+   "sent"`, newest `at`). None there (claude.ai doesn't offer every page the send hook): write the
+   thread's text as that message yourself, at its `created_at`, so the pane shows it.
 2. Show you're on it: set the message's `state` to `working`, and `status/claude` to
    `{state: "working", note: "Reading bin/foo.rs…"}`. Update the note as you go ("Running tests…").
 3. Answer a question from the code. For a change: edit the branch, re-run its tests, update the draft
