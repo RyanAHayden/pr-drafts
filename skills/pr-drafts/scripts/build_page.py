@@ -57,8 +57,19 @@ def parse_diff(text):
     return files
 
 
+def previous(out):
+    """Each branch's head and fresh lines in the page this build replaces, if any."""
+    try:
+        html = pathlib.Path(out).read_text()
+        data = json.loads(re.search(r"const DATA=(.*?);\n", html).group(1).replace("<\\/", "</"))
+        return {p["branch"]: p for p in data["prs"]}
+    except (OSError, AttributeError, ValueError, KeyError):
+        return {}
+
+
 def build(manifest_path, out):
     m = json.loads(pathlib.Path(manifest_path).read_text())
+    prev = previous(out)
     repo = pathlib.Path(manifest_path).parent.joinpath(m.get("repo", ".")).resolve()
     base_ref = m.get("base_ref") or m["base"]
     blobs, need, warn = {}, {}, []   # need: sha -> (size, is_changed)
@@ -109,8 +120,19 @@ def build(manifest_path, out):
                 need[sha] = (int(git(repo, "cat-file", "-s", sha)), True)
             files.append(f)
         files.sort(key=lambda f: f["path"])
+        # Lines added or changed since the page this one replaces, so a reviewer sees what moved
+        # after their comment. A rebuild of the same head keeps the marks it had.
+        old = prev.get(p["branch"], {})
+        fresh, since = {}, ""
+        if old.get("head") == head:
+            fresh, since = old.get("fresh", {}), old.get("since", "")
+        elif old.get("head") and resolve(repo, old["head"]):
+            since = old["head"]
+            d = parse_diff(git(repo, "diff", "-U0", "--no-color", "--no-ext-diff", since, head).decode("utf-8", "replace"))
+            fresh = {path: h["adds"] for path, h in d.items() if path and h["adds"] and path in tree}
         prs.append({**{k: p.get(k, "") for k in ("branch", "title", "body", "status")}, "notes": p.get("notes", []),
-                    "base": base, "head": head, "commits": commits, "files": files, "tree": tree})
+                    "base": base, "head": head, "commits": commits, "files": files, "tree": tree,
+                    "fresh": fresh, "since": since})
         if any(c["coauthors"] for c in commits):
             warn.append(f"{p['branch']}: has Co-authored-by trailers")
     # changed files first, then smallest first, until the budget runs out
@@ -175,6 +197,15 @@ def selftest():
         assert f["gone.txt"]["status"] == "D" and data["blobs"][data["prs"][0]["tree"]["gone.txt"]] == "bye\n"
         assert data["prs"][0]["commits"][0]["coauthors"], "co-author trailer not detected"
         assert "</script>" not in html.split("const DATA=")[1].split(";\n")[0]
+        assert data["prs"][0]["fresh"] == {}, "a first build has nothing fresh"
+        (r / "a.rs").write_text("fn one() {}\nfn three() {}\nfn four() {}\nfn five() {}\n")
+        run("commit", "-qam", "more")
+        build(r / "pr.json", r / "out.html")
+        data = json.loads(re.search(r"const DATA=(.*?);\n", (r / "out.html").read_text()).group(1).replace("<\\/", "</"))
+        assert data["prs"][0]["fresh"] == {"a.rs": [4]}, data["prs"][0]["fresh"]
+        build(r / "pr.json", r / "out.html")
+        data = json.loads(re.search(r"const DATA=(.*?);\n", (r / "out.html").read_text()).group(1).replace("<\\/", "</"))
+        assert data["prs"][0]["fresh"] == {"a.rs": [4]}, "a rebuild of the same head keeps its marks"
         print("selftest ok")
 
 

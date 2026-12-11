@@ -118,9 +118,17 @@ What the user gets on the page:
 - ↑ / ↓ (or `n` / `p`) step through every change across all files. Only the code pane scrolls, so the
   buttons stay where they are. Clicking a file scrolls to its diff; an unchanged file opens on its own.
 - Double-clicking any name lists its definitions and every use across the branch; `/` searches the code.
-- Comments, when published as an artifact: hovering a line shows a `+` that opens claude.ai's comment
-  composer on that line, anchored as `<branch> <path>:R<line>` (`L<line>` for a removed line), and
-  **Comment** beside the description comments on the PR as a whole (`<branch> description`).
+- Chat with Claude, when published as an artifact. Each button opens claude.ai's comment popup, whose
+  Send to Claude reaches you; replies show in the same popup, and replying there continues the chat.
+  Anchors (the thread's location, as you read it) name what it is about:
+  - **Chat about this PR** in the PR column: `<branch> PR`
+  - **Chat** on a file header: `<branch> <path>`
+  - the bubble at the right of each changed block: `<branch> <path>:R<first>-<last>` (`L…` for removed
+    lines), with the block's code in the thread's detail
+  - `+` on hovering a line: `<branch> <path>:R<line>`
+- Lines changed since the previous build of the same page get a blue bar, with a count in the PR
+  column: the builder compares each branch's head with the one in the file it overwrites. So rebuild
+  to the same output path after acting on a comment, and the reviewer sees what moved.
 
 Publish the page as a private artifact if you have a tool for that (it's one self-contained HTML
 file), and declare the `comments` capability with `{"customAnchors": true}` so line comments work

@@ -94,6 +94,15 @@ textarea{font:12px/1.6 ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,mono
 .l.a>span::before{content:"+"}.l.d>span::before{content:"-"}
 .cb{display:none;position:absolute;left:calc(8.4em - 10px);top:0;z-index:2;width:20px;height:20px;border:0;border-radius:6px;background:var(--coi);color:#fff;font:600 14px/20px -apple-system,sans-serif;cursor:pointer;padding:0}
 .cm-on .l:hover .cb,.cm-on .cb:focus-visible{display:block}
+.gc,.fchat,#pchat{display:none}
+.cm-on .fchat,.cm-on #pchat{display:inline-flex}
+.cm-on .gc{display:inline-flex;align-items:center;justify-content:center;position:sticky;right:6px;margin-left:auto;align-self:center;width:24px;height:20px;border:1px solid var(--line);border-radius:6px;background:var(--btn);color:var(--mute);cursor:pointer;padding:0;z-index:2}
+.cm-on .gc:hover,.cm-on .gc:focus-visible{opacity:1;color:var(--coi);border-color:var(--coi)}
+.gc svg,.fchat svg,#pchat svg{width:14px;height:14px;fill:currentColor}
+.fchat svg,#pchat svg{margin-right:6px}
+.l.fr em{box-shadow:inset 3px 0 0 var(--coi)}
+.files .fd{width:8px;height:8px;border-radius:99px;background:var(--coi);flex:none}
+.fresh{border:1px solid var(--coi);background:var(--sel);border-radius:6px;padding:8px 12px;font-size:13px;margin:0}
 .cmode .l{cursor:cell}
 .gap{display:flex;background:var(--gap);color:var(--mute);cursor:pointer;min-height:28px;align-items:center;font:12px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
 .gap:hover{color:var(--coi)}.gap b{width:8.4em;text-align:center;font-weight:400;flex:none}
@@ -135,9 +144,11 @@ label.t{font-weight:600;display:flex;flex-direction:column;gap:6px}
   <section class="pr" id="pr" aria-label="Pull request">
     <nav class="prs" id="prs" aria-label="Pull requests in send order"></nav>
     <div class="state"><span class="badge" id="badge"></span><span id="meta"></span></div>
+    <button class="btn" id="pchat"></button>
+    <p class="fresh" id="fresh" hidden></p>
     <label class="t" for="t">Title<input type="text" id="t"></label>
     <div class="cbox" id="desc">
-      <div class="chead" role="group" aria-label="Description"><button id="vWrite" aria-pressed="true">Write</button><button id="vPrev" aria-pressed="false">Preview</button><button class="btn sm cmt" id="dcom" hidden>Comment</button></div>
+      <div class="chead" role="group" aria-label="Description"><button id="vWrite" aria-pressed="true">Write</button><button id="vPrev" aria-pressed="false">Preview</button></div>
       <textarea id="b" spellcheck="true" aria-label="Description (Markdown)"></textarea><div class="md" id="md" hidden></div>
     </div>
     <div class="row">
@@ -185,6 +196,9 @@ const P=()=>DATA.prs[S.pr];
 const ed=(p,k)=>(S.edits[p.branch]||{})[k]??p[k];
 const owner=DATA.fork.split('/')[0];
 const CTX=3;
+const BUBBLE='<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 2.75C1 1.78 1.78 1 2.75 1h10.5c.97 0 1.75.78 1.75 1.75v7.5A1.75 1.75 0 0 1 13.25 12H9.06l-2.57 2.57A1.46 1.46 0 0 1 4 13.54V12H2.75A1.75 1.75 0 0 1 1 10.25Zm1.75-.25a.25.25 0 0 0-.25.25v7.5c0 .14.11.25.25.25h2a.75.75 0 0 1 .75.75v2.19l2.72-2.72a.75.75 0 0 1 .53-.22h4.5a.25.25 0 0 0 .25-.25v-7.5a.25.25 0 0 0-.25-.25Z"/></svg>';
+// what each chat anchor is about, for Claude: the code of a change group, a file's summary
+const ABOUT=new Map();
 // view state: one file on its own (single) or every change; what is opened up
 let single=null,HIT=null,marks=[],mi=-1,shut=new Set(),full=new Set(),gaps=new Set();
 const viewed=()=>S.viewed[P().branch]||(S.viewed[P().branch]={});
@@ -251,6 +265,9 @@ function draft(){
   $('badge').textContent={ready:'Ready',optional:'Optional',hold:'On hold'}[st]||st;$('badge').className='badge '+st;
   $('meta').innerHTML=`${esc(owner)} wants to merge ${p.commits.length} commit${p.commits.length===1?'':'s'} into <code>${esc(DATA.base)}</code> from <code>${esc(owner)}:${esc(p.branch)}</code> · <span class="n"><span class="p">+${add}</span> <span class="m">−${del}</span></span>`;
   link();
+  const fr=Object.values(p.fresh||{}).reduce((a,l)=>a+l.length,0);
+  $('fresh').hidden=!fr;$('fresh').textContent=fr?`${fr} line${fr===1?'':'s'} changed since the last version (${(p.since||'').slice(0,7)}), marked with a blue bar.`:'';
+  $('pchat').innerHTML=BUBBLE+'Chat about this PR';$('pchat').dataset.a=p.branch+' PR';$('pchat').dataset.l=p.branch+': the whole PR';
   const co=p.commits.filter(c=>c.coauthors);
   $('warn').hidden=!co.length;$('warn').textContent=co.length?`Co-authored-by in ${co.length} commit${co.length>1?'s':''}: ${co.map(c=>c.coauthors).join('; ')}`:'';
   $('notes').innerHTML=(p.notes.length?`<h3>Reviewer notes</h3><ul>${p.notes.map(n=>`<li>${md(n)}</li>`).join('')}</ul>`:'')+
@@ -272,7 +289,7 @@ function editSave(){const p=P();S.edits[p.branch]={title:$('t').value,body:$('b'
 function fileList(){
   const p=P(),q=$('ff').value.toLowerCase(),ch=new Map(p.files.map(f=>[f.path,f])),vd=viewed();
   $('mChanged').setAttribute('aria-pressed',S.mode==='changed');$('mAll').setAttribute('aria-pressed',S.mode==='all');
-  const item=(f,name,depth)=>`<li data-p="${esc(f.path)}" class="${f.path===single?'on':''}${vd[f.path]?' vd':''}" style="padding-left:${6+depth*12}px">${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="nm" title="${esc(f.path)}"><bdi>${esc(name)}</bdi></span>${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}</li>`;
+  const item=(f,name,depth)=>`<li data-p="${esc(f.path)}" class="${f.path===single?'on':''}${vd[f.path]?' vd':''}" style="padding-left:${6+depth*12}px">${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="nm" title="${esc(f.path)}"><bdi>${esc(name)}</bdi></span>${(p.fresh||{})[f.path]?'<span class="fd" title="Changed since the last version"></span>':''}${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}</li>`;
   if(S.mode==='changed'){
     const fs=p.files.filter(f=>f.path.toLowerCase().includes(q));
     $('files').innerHTML=fs.map(f=>item(f,f.path,0)).join('')||'<li class="dir">No changed files match</li>';return;
@@ -294,31 +311,36 @@ function rowsOf(x,f){
   const ext=(x.split('/').pop().includes('.')?x.split('.').pop():x.split('/').pop()).toLowerCase();
   const L=txt.split('\n');if(L.at(-1)==='')L.pop();
   const st={c:false},gst={c:false},R=[];
-  if(f&&f.status==='D'){L.forEach((s,k)=>R.push({t:'d',o:k+1,h:hl(s,st,ext)}));return R}
+  if(f&&f.status==='D'){L.forEach((s,k)=>R.push({t:'d',o:k+1,s,h:hl(s,st,ext)}));return R}
   const adds=new Set(f&&f.adds||[]),dels=new Map((f&&f.dels||[]).map(d=>[d[0],d]));let o=1;
   for(let n=1;n<=L.length+1;n++){
-    if(dels.has(n)){const [,old,ls]=dels.get(n);ls.forEach((s,k)=>R.push({t:'d',o:old+k,h:hl(s,gst,ext)}));o=old+ls.length}
+    if(dels.has(n)){const [,old,ls]=dels.get(n);ls.forEach((s,k)=>R.push({t:'d',o:old+k,s,h:hl(s,gst,ext)}));o=old+ls.length}
     if(n>L.length)break;
-    if(adds.has(n))R.push({t:'a',n,h:hl(L[n-1],st,ext)});else R.push({t:' ',o:o++,n,h:hl(L[n-1],st,ext)});
+    if(adds.has(n))R.push({t:'a',n,s:L[n-1],h:hl(L[n-1],st,ext)});else R.push({t:' ',o:o++,n,s:L[n-1],h:hl(L[n-1],st,ext)});
   }
   return R;
 }
 const anchorOf=(x,r)=>`${P().branch} ${x}:${r.t==='d'?'L'+r.o:'R'+r.n}`;
 function card(f,all){
   const x=f.path,closed=!all&&shut.has(x),vd=!!viewed()[x];
-  const head=`<div class="fh"><button class="tg" aria-expanded="${!closed}" aria-label="${closed?'Show':'Hide'} ${esc(x)}">${closed?'▸':'▾'}</button>${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="fp mono" title="Open this file">${f.old?esc(f.old)+' → ':''}${esc(x)}</span>${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}${f.status&&f.status!=='D'?`<button class="btn sm xa">${full.has(x)?'Collapse context':'Expand all'}</button>`:''}${f.status?`<label class="vw"><input type="checkbox"${vd?' checked':''}> Viewed</label>`:''}</div>`;
+  const head=`<div class="fh"><button class="tg" aria-expanded="${!closed}" aria-label="${closed?'Show':'Hide'} ${esc(x)}">${closed?'▸':'▾'}</button>${f.status?`<span class="st ${f.status}">${f.status}</span>`:''}<span class="fp mono" title="Open this file">${f.old?esc(f.old)+' → ':''}${esc(x)}</span>${f.status?`<span class="n"><span class="p">+${f.add}</span> <span class="m">−${f.del}</span></span>`:''}${f.status&&f.status!=='D'?`<button class="btn sm xa">${full.has(x)?'Collapse context':'Expand all'}</button>`:''}${f.status?`<button class="btn sm fchat" data-a="${esc(P().branch+' '+x)}" data-l="${esc(x)}">${BUBBLE}Chat</button>`:''}${f.status?`<label class="vw"><input type="checkbox"${vd?' checked':''}> Viewed</label>`:''}</div>`;
   if(closed)return `<div class="fc shut" data-p="${esc(x)}">${head}</div>`;
   const R=rowsOf(x,f);
   if(!R)return `<div class="fc" data-p="${esc(x)}">${head}<div class="empty">${P().tree[x] in DATA.blobs?'Binary file, not shown.':'Too large to embed in this page.'}</div></div>`;
-  const show=R.map(()=>all||full.has(x));
+  const show=R.map(()=>all||full.has(x)),fresh=new Set((P().fresh||{})[x]||[]);
   R.forEach((r,i)=>{if(r.t!==' ')for(let k=Math.max(0,i-CTX);k<=Math.min(R.length-1,i+CTX);k++)show[k]=true});
   const out=[];let prevCh=false;
   for(let i=0;i<R.length;){
     if(!show[i]){let j=i;while(j<R.length&&!show[j])j++;const key=x+'|'+i;
       if(gaps.has(key))for(let k=i;k<j;k++)show[k]=true;
       else{out.push(`<div class="gap" data-g="${esc(key)}"><b>↕</b>Expand ${j-i} unchanged line${j-i===1?'':'s'}</div>`);i=j;prevCh=false;continue}}
-    const r=R[i],ch=r.t!==' ';
-    out.push(`<div class="l${ch?' '+r.t:''}${ch&&!prevCh?' cs':''}" data-a="${esc(anchorOf(x,r))}"><em><i>${r.o||''}</i><i>${r.n||''}</i></em><button class="cb" tabindex="-1" aria-label="Comment on this line">+</button><span>${r.h||' '}</span></div>`);
+    const r=R[i],ch=r.t!==' ',fr=r.t!=='d'&&fresh.has(r.n);let gc='';
+    if(ch&&!prevCh){let j=i;while(j<R.length&&R[j].t!==' ')j++;const g=R.slice(i,j),ns=g.filter(q=>q.n).map(q=>q.n),os=g.filter(q=>q.t==='d').map(q=>q.o);
+      const span=(k,a)=>a.length?`${k}${a[0]}${a.length>1?'-'+a.at(-1):''}`:'';
+      const ga=`${P().branch} ${x}:${span('R',ns)||span('L',os)}`,gl=`${x}, ${ns.length?'lines '+span('',ns):'removed lines '+span('',os)}`;
+      ABOUT.set(ga,g.map(q=>(q.t==='d'?'-':'+')+(q.s??'')).join('\n').slice(0,480));
+      gc=`<button class="gc" data-a="${esc(ga)}" data-l="${esc(gl)}" aria-label="Chat about this change" title="Chat about this change">${BUBBLE}</button>`}
+    out.push(`<div class="l${ch?' '+r.t:''}${ch&&!prevCh?' cs':''}${fr?' fr':''}" data-a="${esc(anchorOf(x,r))}"><em><i>${r.o||''}</i><i>${r.n||''}</i></em><button class="cb" tabindex="-1" aria-label="Comment on this line">+</button><span>${r.h||' '}</span>${gc}</div>`);
     prevCh=ch;i++;
   }
   return `<div class="fc" data-p="${esc(x)}">${head}<div class="fb">${out.join('')}</div></div>`;
@@ -375,40 +397,45 @@ function refs(q,word){
 function render(){prList();draft();single=null;shut=new Set(Object.keys(viewed()));full=new Set();gaps=new Set();code(false)}
 
 // ---- comments: claude.ai's own composer and pins, anchored to diff lines
-let CA=null,THREADS=[],raf=0;
+let CA=null,THREADS=[],pend=0;
 function findAnchor(a){return document.querySelector(`[data-a="${CSS.escape(a)}"]`)}
-function place(){if(!CA)return;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{const m={};
+function place(){if(!CA||pend)return;pend=setTimeout(()=>{pend=0;const m={};
   for(const t of THREADS){const el=findAnchor(t.anchor),box=el&&el.closest('.code,.pr');let pt=null;
     if(el&&box&&el.offsetParent){const r=el.getBoundingClientRect(),b=box.getBoundingClientRect();
-      if(r.top>=b.top-2&&r.bottom<=b.bottom+2)pt=el.id==='desc'?{x:r.right+scrollX-16,y:r.top+scrollY+16}:{x:r.left+scrollX+Math.min(r.width-8,b.width-24),y:r.top+scrollY+r.height/2}}
+      if(r.top>=b.top-2&&r.bottom<=b.bottom+2)pt=el.tagName==='BUTTON'?{x:r.left+scrollX+r.width/2,y:r.top+scrollY+r.height/2}:{x:r.left+scrollX+Math.min(r.width-8,b.width-24),y:r.top+scrollY+r.height/2}}
     m[t.id]=pt}
-  CA.placed(m)})}
-function compose(el){if(!CA)return;const a=el.dataset.a;
-  const label=el.id==='desc'?`${P().branch}: PR description`:a.slice(P().branch.length+1);
-  const detail=el.id==='desc'?'The PR description draft':(el.querySelector('span')?.textContent||'').slice(0,400);
-  CA.compose(a,el,{label:label.slice(0,120),detail}).catch(()=>{})}
+  CA.placed(m)},16)}
+function compose(el){if(!CA)return;const a=el.dataset.a,p=P();
+  const label=el.dataset.l||a.slice(p.branch.length+1);
+  let detail=ABOUT.get(a);
+  if(!detail&&el.classList.contains('fchat')){const f=p.files.find(g=>p.branch+' '+g.path===a);detail=f?`File ${f.path} (${f.status}, +${f.add} −${f.del}) in PR "${ed(p,'title')}"`:''}
+  if(!detail&&el.id==='pchat')detail=`PR "${ed(p,'title')}" on ${p.branch}, ${p.files.length} files`;
+  if(!detail)detail=(el.querySelector('span')?.textContent||'').slice(0,400);
+  CA.compose(a,el,{label:label.slice(0,120),detail:detail.slice(0,480)}).catch(()=>{})}
 function reveal(a){
   const sp=a.indexOf(' '),br=a.slice(0,sp),rest=a.slice(sp+1),i=DATA.prs.findIndex(p=>p.branch===br);if(i<0)return;
   if(i!==S.pr){S.pr=i;save();render()}
-  if(rest==='description'){$('desc').scrollIntoView({block:'nearest'});place();return}
-  const m=/^(.*):([LR])(\d+)$/.exec(rest);if(!m)return;
-  single=null;shut.delete(m[1]);full.add(m[1]);code(true);const el=findAnchor(a);if(el)show(el,.35);
+  if(rest==='PR'||rest==='description'){$('pchat').scrollIntoView({block:'nearest'});place();return}
+  const m=/^(.*?)(?::([LR])(\d+)(?:-\d+)?)?$/.exec(rest);if(!m)return;
+  single=null;shut.delete(m[1]);if(m[2])full.add(m[1]);code(true);
+  const el=findAnchor(a)||$('code').querySelector(`.fc[data-p="${CSS.escape(m[1])}"]`);if(el){if(el.classList.contains('fc')){const c=$('code');c.scrollTop+=el.getBoundingClientRect().top-c.getBoundingClientRect().top-12}else show(el.closest('.l')||el,.35)}place()
 }
 (async()=>{try{
   const c=window.claude&&window.claude.use?await window.claude.use('comments'):null;
   if(!c||!c.customAnchors)return;
   CA=await c.customAnchors({mode:on=>document.body.classList.toggle('cmode',on),threads:l=>{THREADS=l||[];place()},reveal:id=>{const t=THREADS.find(x=>x.id===id);if(t)reveal(t.anchor)}});
-  document.body.classList.add('cm-on');$('dcom').hidden=false;
-  $('chint').textContent='Hover a line and press + to comment on it; Comment beside the description comments on the PR. Send to Claude from the comment, then ask Claude to check the comments.';
+  document.body.classList.add('cm-on');
+  $('chint').textContent='Chat with Claude about the PR, a file (Chat on its header) or one change (the bubble at the right of each changed block); + on a line comments on that line. Send to Claude from the popup; Claude changes the branch, republishes and replies there.';
   place();
 }catch(e){CA=null}})();
-$('desc').dataset.a='';const descAnchor=()=>{$('desc').dataset.a=P().branch+' description'};
+const descAnchor=()=>{};
 
 // ---- events
 $('prs').onclick=e=>{const b=e.target.closest('button[data-i]');if(!b)return;S.pr=+b.dataset.i;$('refs').hidden=true;HIT=null;save();render();descAnchor()};
 $('files').onclick=e=>{const li=e.target.closest('li[data-p]');if(li)openPath(li.dataset.p)};
 $('code').onclick=e=>{const t=e.target,fc=t.closest('.fc'),x=fc&&fc.dataset.p;
   if(t.closest('.cb')){compose(t.closest('.l'));return}
+  const ch=t.closest('.gc,.fchat');if(ch){compose(ch);return}
   if(t.closest('.tg')){shut.has(x)?shut.delete(x):shut.add(x);code(true);return}
   if(t.closest('.xa')){full.has(x)?full.delete(x):full.add(x);code(true);return}
   if(t.closest('.fp')&&!single){single=x;code(false);return}
@@ -428,7 +455,7 @@ $('ff').oninput=fileList;
 $('q').onkeydown=e=>{if(e.key==='Enter'&&e.target.value.trim())refs(e.target.value.trim(),false)};
 $('t').oninput=editSave;$('b').oninput=editSave;
 $('vWrite').onclick=()=>{view(false);save();$('b').focus()};$('vPrev').onclick=()=>{view(true);save()};
-$('dcom').onclick=()=>compose($('desc'));
+$('pchat').onclick=()=>compose($('pchat'));
 $('reset').onclick=()=>{delete S.edits[P().branch];save();draft();prList()};
 $('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('b').value);$('copy').textContent='Copied'}catch(e){$('b').select();$('copy').textContent='Selected: press Ctrl+C'}setTimeout(()=>$('copy').textContent='Copy description',1800)};
 document.onkeydown=e=>{if(/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;

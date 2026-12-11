@@ -21,8 +21,9 @@ What it does:
   - every diff stacked on the right, with collapsible files, a Viewed checkbox and expandable context
   - ↑ / ↓ step through every change without the page jumping around
   - double-click any name to see its definitions and every use, and search the code
-  - comment on any line or on the PR, and Claude reads the comments and makes the changes (when the
-    page is published as a claude.ai artifact)
+  - chat with Claude about the whole PR, one file, one block of changes or one line, and it changes
+    the branch and replies in the same popup; lines it changed since your last look are marked (when
+    the page is published as a claude.ai artifact)
 - **A send button** that opens GitHub's own new-PR form, filled in. Nothing is sent until you click
   *Create pull request*. Claude never opens the PR for you.
 
